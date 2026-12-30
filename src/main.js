@@ -1,5 +1,14 @@
 import './style.css';
 import portfolioData from './data/portfolio.json';
+import {
+  bindPointerTilt,
+  initScrollProgress,
+  initScrollReveals,
+  initHeroLayeredMotion,
+  mountEngineeringCore3D,
+  prefersReducedMotion,
+  subscribeGraphicsCapabilities
+} from './motion.js';
 
 const $ = (selector, context = document) => context.querySelector(selector);
 const $$ = (selector, context = document) => [...context.querySelectorAll(selector)];
@@ -55,7 +64,7 @@ const safeStorage = {
 class TactileAudioEngine {
   constructor() {
     this.ctx = null;
-    this.isMuted = safeStorage.get('piyush_audio_muted', 'false') === 'true';
+    this.isMuted = safeStorage.get('piyush_audio_muted', 'true') === 'true';
   }
 
   initContext() {
@@ -89,6 +98,9 @@ class TactileAudioEngine {
     const heroText = $('.hero-sound-text');
     const heroDot = $('.sound-status-dot');
 
+    if (heroBtn) {
+      heroBtn.setAttribute('aria-pressed', String(!this.isMuted));
+    }
     if (this.isMuted) {
       if (icon) icon.textContent = '🔇';
       if (label) label.textContent = 'MUTED';
@@ -224,24 +236,24 @@ class TactileAudioEngine {
 const audio = new TactileAudioEngine();
 
 let deferredInstallPrompt = null;
-let reelAnimFrameId = null;
-let isReelPaused = false;
-let reelSpeed = 0.55;
+let activeArmCleanup = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   audio.updateSoundUi();
   initSoundToggles();
   initProfileData();
   initDevBadge();
-  initBentoMetrics();
-  initHorizontalProjectReel();
+  initProjectExhibition();
   initExperienceSection();
   initPeriodicTechMatrix();
-  initLabSection();
   initContactSection();
   initPixarAvatarInteraction();
-  initPreziPortal();
   initPortraitInteraction();
+  initHeroLayeredMotion();
+  subscribeGraphicsCapabilities(() => {});
+  mountEngineeringCore3D($('#hero-core-3d-mount'));
+  initScrollProgress($('#scroll-progress-bar'));
+  initScrollReveals();
   initPwaInstall();
   initNavigationHighlighting();
   initScrollHeader();
@@ -292,10 +304,10 @@ function initProfileData() {
   const { profile, education } = portfolioData;
 
   const facts = [
-    ['CURRENT LOCATION', profile.location],
-    ['DEGREE PROGRAM', cleanText(`${education.degree} (${education.period})`)],
-    ['CORE RUNTIME', 'React · Node · TypeScript · Python'],
-    ['ACADEMIC PERFORMANCE', education.grade]
+    ['EDUCATION', cleanText(`${education.degree} (${education.period}) · ${education.institution}`)],
+    ['ACADEMICS & HONORS', cleanText(`${education.grade} · ${education.achievements}`)],
+    ['LEADERSHIP', cleanText(education.leadership)],
+    ['LOCATION & AVAILABILITY', cleanText(`${profile.location} · Open to Internships`)]
   ];
 
   const factsContainer = $('#profile-facts');
@@ -304,211 +316,61 @@ function initProfileData() {
       .map(
         ([label, value]) => `
       <article class="fact-card">
-        <span class="fact-label">${label}</span>
-        <strong class="fact-value">${cleanText(value)}</strong>
+        <span class="fact-label">${sanitizeText(label)}</span>
+        <strong class="fact-value">${sanitizeText(value)}</strong>
       </article>`
       )
+      .join('');
+  }
+  const achievementsContainer = $('#achievements-strip-grid');
+  if (achievementsContainer && Array.isArray(portfolioData.achievements)) {
+    achievementsContainer.innerHTML = portfolioData.achievements
+      .map((ach) => {
+        const actionHtml = ach.caseId
+          ? `<button type="button" class="achievement-case-link" data-open-case="${escapeHtml(ach.caseId)}">View Related Case Study →</button>`
+          : '';
+        return `
+        <article class="achievement-card">
+          <div class="achievement-top">
+            <span class="achievement-tag">${sanitizeText(ach.tag)}</span>
+            <strong class="achievement-metric">${sanitizeText(ach.metric)}</strong>
+          </div>
+          <h3 class="achievement-title">${sanitizeText(ach.title)}</h3>
+          <p class="achievement-detail">${sanitizeText(ach.detail)}</p>
+          ${actionHtml}
+        </article>`;
+      })
       .join('');
   }
 }
 
 /* -------------------------------------------------------------
-   03. 3D Gyroscope Developer ID Badge Component (<app-dev-badge>)
+   03. Redesigned Engineering Identity Card (A10)
 ------------------------------------------------------------- */
 function initDevBadge() {
   const badge = $('#dev-id-badge');
   const glare = $('#badge-glare');
-  const portraitTrigger = $('#badge-portrait-trigger');
   if (!badge) return;
 
-  let rotateX = 0;
-  let rotateY = 0;
-  let isInteracting = false;
-
-  const applyTilt = (rx, ry, gx = 50, gy = 50) => {
-    badge.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    if (glare) {
-      glare.style.opacity = isInteracting ? '1' : '0';
-      glare.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 65%)`;
-    }
-  };
-
-  // Desktop Mouse Movement
-  badge.addEventListener('mousemove', (e) => {
-    isInteracting = true;
-    badge.classList.add('is-interacting');
-    const rect = badge.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    rotateX = ((y - centerY) / centerY) * -14;
-    rotateY = ((x - centerX) / centerX) * 14;
-
-    const gx = (x / rect.width) * 100;
-    const gy = (y / rect.height) * 100;
-
-    applyTilt(rotateX, rotateY, gx, gy);
-  });
-
-  badge.addEventListener('mouseleave', () => {
-    isInteracting = false;
-    badge.classList.remove('is-interacting');
-    badge.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-    applyTilt(0, 0);
-    setTimeout(() => {
-      badge.style.transition = 'transform 0.12s ease-out';
-    }, 400);
-  });
-
-  // Mobile DeviceOrientation Gyroscope API
-  const handleOrientation = (e) => {
-    if (e.beta === null || e.gamma === null) return;
-    const maxTilt = 15;
-    const baseViewingAngle = 40;
-    const beta = Math.max(-maxTilt, Math.min(maxTilt, e.beta - baseViewingAngle));
-    const gamma = Math.max(-maxTilt, Math.min(maxTilt, e.gamma));
-
-    isInteracting = true;
-    badge.classList.add('is-interacting');
-    const gx = 50 + gamma * 2.2;
-    const gy = 50 + beta * 2.2;
-    applyTilt(-beta, gamma, gx, gy);
-  };
-
-  if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
-    window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-  }
-
-  // Portrait Tap / Click toggle reveal
-  if (portraitTrigger) {
-    portraitTrigger.addEventListener('click', () => {
-      badge.classList.toggle('is-interacting');
-      audio.playClick();
-    });
-  }
-}
-
-/* -------------------------------------------------------------
-   04. Bento Metric Grid (<app-metric-bento>) with Counting Animations
-------------------------------------------------------------- */
-function initBentoMetrics() {
-  const grid = $('#bento-metric-grid');
-  if (!grid) return;
-
-  let hasAnimated = false;
-  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const animateCounters = () => {
-    if (hasAnimated) return;
-    hasAnimated = true;
-
-    const counters = $$('.bento-number', grid);
-    if (prefersReducedMotion) {
-      counters.forEach((el) => {
-        const target = parseFloat(el.dataset.target);
-        const suffix = el.dataset.suffix || '';
-        const decimals = parseInt(el.dataset.decimals || '0', 10);
-        if (!isNaN(target)) {
-          el.textContent = `${target.toFixed(decimals)}${suffix}`;
-        }
-      });
-      return;
-    }
-
-    audio.playWhoosh();
-    counters.forEach((el) => {
-      const target = parseFloat(el.dataset.target);
-      const suffix = el.dataset.suffix || '';
-      const decimals = parseInt(el.dataset.decimals || '0', 10);
-      if (isNaN(target)) return;
-
-      const duration = 1500; // ms
-      const startTime = performance.now();
-
-      function update(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        // EaseOutExpo
-        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        const current = (target * ease).toFixed(decimals);
-
-        el.textContent = `${current}${suffix}`;
-
-        if (progress < 1) {
-          if (Math.random() < 0.25) audio.playTick();
-          requestAnimationFrame(update);
-        } else {
-          el.textContent = `${target.toFixed(decimals)}${suffix}`;
-        }
+  bindPointerTilt(badge, {
+    maxDeg: 4,
+    perspective: 950,
+    onMoveExtra: (px, py) => {
+      if (glare) {
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(circle at ${Math.round(px * 100)}% ${Math.round(py * 100)}%, rgba(49, 85, 223, 0.14) 0%, rgba(255, 255, 255, 0) 68%)`;
       }
-
-      requestAnimationFrame(update);
-    });
-
-    setTimeout(() => {
-      audio.playChime();
-    }, 1550);
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animateCounters();
-          observer.disconnect();
-        }
-      });
     },
-    { threshold: 0.2 }
-  );
-
-  observer.observe(grid);
+    onLeaveExtra: () => {
+      if (glare) glare.style.opacity = '0';
+    }
+  });
 }
 
 /* -------------------------------------------------------------
    05. Periodic Table of Tech (<app-tech-matrix>)
 ------------------------------------------------------------- */
-const periodicElements = [
-  // Languages
-  { num: 1, sym: 'Js', name: 'JavaScript', cat: 'LANGUAGES', weight: 'ES2024', role: 'Full-stack runtime, asynchronous event loops, browser APIs.', projects: ['OneOps', 'Robo App', 'Portfolio Core'] },
-  { num: 2, sym: 'Ts', name: 'TypeScript', cat: 'LANGUAGES', weight: '5.x', role: 'Strict-mode type system, structural schema safety, interfaces.', projects: ['OneMeal', 'OneFlux', 'OneGaurd'] },
-  { num: 3, sym: 'Py', name: 'Python', cat: 'LANGUAGES', weight: '3.11', role: 'Machine learning model pipelines, OpenCV, tensor transformations.', projects: ['AI Stroke Detection'] },
-  { num: 4, sym: 'Jv', name: 'Java', cat: 'LANGUAGES', weight: '17', role: 'Object-oriented patterns, algorithm optimization, core systems.', projects: ['Academic Systems'] },
-  { num: 5, sym: 'Sq', name: 'SQL', cat: 'LANGUAGES', weight: 'ANSI', role: 'Relational database schemas, indexing, complex query execution.', projects: ['OneMeal', 'MCMH Production'] },
-
-  // Frontend
-  { num: 6, sym: 'Re', name: 'React.js', cat: 'FRONTEND', weight: '18.x', role: 'Component hierarchy, concurrent rendering, custom hooks.', projects: ['TechOrbit', 'OneMeal', 'AI Stroke'] },
-  { num: 7, sym: 'Vt', name: 'Vite', cat: 'FRONTEND', weight: 'ESM', role: 'Sub-second HMR bundler, Rollup build trees, asset optimization.', projects: ['TechOrbit', 'Portfolio Core'] },
-  { num: 8, sym: 'Tw', name: 'Tailwind CSS', cat: 'FRONTEND', weight: '3.x', role: 'Utility-first layout grids, rapid aesthetic composition.', projects: ['TechOrbit', 'OneMeal'] },
-  { num: 9, sym: 'Cs', name: 'CSS3 / Vanilla', cat: 'FRONTEND', weight: 'Modern', role: 'Custom properties, 3D perspective transforms, hardware acceleration.', projects: ['Portfolio Core'] },
-  { num: 10, sym: 'Lf', name: 'Leaflet GIS', cat: 'FRONTEND', weight: 'Geo', role: 'Interactive geospatial tiles, polyline simplification, crisis routing.', projects: ['TechOrbit', 'OneTravel'] },
-
-  // Backend
-  { num: 11, sym: 'Nd', name: 'Node.js', cat: 'BACKEND', weight: '22.x', role: 'Event-driven I/O, child processes, hardware telemetry ingestion.', projects: ['OneOps', 'AI Stroke Gateway'] },
-  { num: 12, sym: 'Ex', name: 'Express.js', cat: 'BACKEND', weight: '4.x', role: 'RESTful API routing, streaming middleware, CORS contracts.', projects: ['AI Stroke Detection'] },
-  { num: 13, sym: 'Ap', name: 'REST APIs', cat: 'BACKEND', weight: 'HTTP/2', role: 'Stateless endpoints, defensive schema validation, idempotent verbs.', projects: ['OneOps', 'TechOrbit'] },
-  { num: 14, sym: 'Jw', name: 'JWT Auth', cat: 'BACKEND', weight: 'OAuth', role: 'Cryptographic bearer tokens, RBAC claims, session revocation.', projects: ['AI Stroke Detection', 'MCMH'] },
-
-  // AI & ML
-  { num: 15, sym: 'Tf', name: 'TensorFlow', cat: 'AI_ML', weight: 'Keras', role: 'Deep learning CNN convolutions, medical scan segmentation.', projects: ['AI Stroke Detection'] },
-  { num: 16, sym: 'Ge', name: 'Gemini Vision', cat: 'AI_ML', weight: 'Multimodal', role: 'Multimodal image inspection, prompt orchestration, automated grading.', projects: ['OneMeal'] },
-  { num: 17, sym: 'Cv', name: 'OpenCV', cat: 'AI_ML', weight: 'Vision', role: 'DICOM windowing, CT slice contrast enhancement, contour maps.', projects: ['AI Stroke Detection'] },
-
-  // Cloud & DevOps
-  { num: 18, sym: 'Dk', name: 'Docker', cat: 'CLOUD_DEVOPS', weight: 'Containers', role: 'Isolated runtime sandboxes, automated PR verification containers.', projects: ['OneOps', 'AI Stroke Detection'] },
-  { num: 19, sym: 'Aw', name: 'AWS Cloud', cat: 'CLOUD_DEVOPS', weight: 'Cloud', role: 'EC2 instances, S3 object storage, secure IAM boundary policies.', projects: ['Production Infrastructure'] },
-  { num: 20, sym: 'Lx', name: 'Linux Shell', cat: 'CLOUD_DEVOPS', weight: 'Bash', role: 'Daemon logs, POSIX system calls, hardware serial bus diagnostics.', projects: ['OneOps', 'Robo App'] },
-  { num: 21, sym: 'Gt', name: 'Git & GitHub', cat: 'CLOUD_DEVOPS', weight: 'VCS', role: 'Source tree automation, blame inspection, branching workflows.', projects: ['All 9 Repositories'] },
-  { num: 22, sym: 'Ci', name: 'CI/CD Pipelines', cat: 'CLOUD_DEVOPS', weight: 'Actions', role: 'Automated test runners, build gates, edge deployment dispatch.', projects: ['TechOrbit', 'Portfolio Core'] },
-
-  // Databases
-  { num: 23, sym: 'Pg', name: 'PostgreSQL', cat: 'DATABASES', weight: 'Relational', role: 'ACID transactions, relational joins, complex query execution.', projects: ['MCMH Production'] },
-  { num: 24, sym: 'Sb', name: 'Supabase', cat: 'DATABASES', weight: 'BaaS', role: 'Postgres row-level security, realtime subscriptions, edge functions.', projects: ['MCMH SDE Internship'] },
-  { num: 25, sym: 'Mg', name: 'MongoDB', cat: 'DATABASES', weight: 'NoSQL', role: 'Document store, hospital audit log records, indexing.', projects: ['AI Stroke Detection'] },
-  { num: 26, sym: 'Fs', name: 'Cloud Firestore', cat: 'DATABASES', weight: 'Realtime', role: 'Live document sync, offline client persistence, optimistic UI.', projects: ['OneMeal'] }
-];
+const periodicElements = Array.isArray(portfolioData.skills) ? portfolioData.skills : [];
 
 const techLogoMap = {
   Js: `<svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="4" fill="#F7DF1E"/><path d="M18.5 19.5c0 3.2 2 4.5 4.5 4.5 1.8 0 3.2-.8 3.8-1.8l-2.2-1.3c-.4.7-1 1-1.6 1-1 0-1.7-.6-1.7-2.1V12h-2.8v7.5zm-8.8 1.8c.8.6 1.8 1.1 2.9 1.1 1.4 0 2.2-.7 2.2-1.7 0-1-.7-1.5-2.2-2.1-2.2-.8-3.4-1.8-3.4-3.6 0-2 1.6-3.4 3.9-3.4 1.4 0 2.4.4 3.1.9l-1 2.1c-.6-.4-1.3-.7-2.1-.7-1 0-1.5.5-1.5 1.2 0 .9.7 1.3 2.2 1.9 2.2.9 3.5 1.9 3.5 3.8 0 2.2-1.7 3.6-4.4 3.6-1.6 0-2.9-.5-3.8-1.1l1.1-2z" fill="#000"/></svg>`,
@@ -517,7 +379,13 @@ const techLogoMap = {
   Jv: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M13 22c5 0 8-1 11-4-2 .8-5 1.2-8 1.2-4 0-6-.7-8-1.8 1.2 2.2 3.6 4.6 5 4.6zm-1-3.5c4 0 7-.8 10-3-2 .5-4 .8-6.5.8-3 0-5-.5-7-1.3.8 1.8 2.3 3.5 3.5 3.5zm7-7.5s2 1.5 0 3c3-.5 4.5-2.5 2-4-3-1.8-6 0-6 0s2-1 4 1zm-4.5 4.5c2.5 0 5-.5 7.5-1.5-2-.5-4-.8-6.5-.8-3 0-5 .4-7 1.2.9 1 3.5 1.1 6 1.1zM24 24c-8 3-17 0-17 0 3 .8 7 1.2 11 1 4-.2 7-1 7-1z" fill="#EA2D2E"/></svg>`,
   Sq: `<svg viewBox="0 0 32 32" width="28" height="28"><ellipse cx="16" cy="8" rx="10" ry="4" fill="#0284c7"/><path d="M6 8v7c0 2.2 4.5 4 10 4s10-1.8 10-4V8" fill="none" stroke="#0284c7" stroke-width="2.2"/><path d="M6 15v7c0 2.2 4.5 4 10 4s10-1.8 10-4v-7" fill="none" stroke="#0284c7" stroke-width="2.2"/></svg>`,
   Re: `<svg viewBox="0 0 32 32" width="28" height="28"><ellipse cx="16" cy="16" rx="12" ry="4.5" fill="none" stroke="#00D8FF" stroke-width="1.8" transform="rotate(30 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="4.5" fill="none" stroke="#00D8FF" stroke-width="1.8" transform="rotate(90 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="4.5" fill="none" stroke="#00D8FF" stroke-width="1.8" transform="rotate(150 16 16)"/><circle cx="16" cy="16" r="2.2" fill="#00D8FF"/></svg>`,
-  Vt: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M26.8 5.5L16.5 27 6.2 5.5l9.2 1.8 11.4-1.8z" fill="#41D1FF"/><path d="M22 4.5L16 17l-3-4.5L17.5 4l4.5.5z" fill="#BD34FE"/><path d="M16 17l-2 5 2.5-3.5L16 17z" fill="#FFD859"/></svg>`,
+  C: `<svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="4" fill="#00599C"/><text x="16" y="21" font-family="monospace" font-weight="800" font-size="13" fill="#fff" text-anchor="middle">C++</text></svg>`,
+  Dt: `<svg viewBox="0 0 32 32" width="26" height="26"><path d="M9 9l7-4 11 11-5 5-6 6-7-7V9z" fill="#0175C2"/><path d="M9 9l13 13-6 5-7-7V9z" fill="#13B9FD"/></svg>`,
+  Nx: `<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="13" fill="#151719"/><path d="M11 22V10l11 14M20 10v8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+  Fl: `<svg viewBox="0 0 32 32" width="26" height="26"><path d="M18 4L7 15l3.5 3.5L25 4h-7zm0 11.5L12 21.5l3.5 3.5 9.5-9.5H18zm-2.5 9.5l3.5 3.5H25l-6-6-3.5 2.5z" fill="#02569B"/></svg>`,
+  Rb: `<svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="6" fill="#151719"/><path d="M9 24h14M13 24V16l6-6 4 3" stroke="#3155df" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="16" r="2.2" fill="#fff"/><circle cx="19" cy="10" r="2.2" fill="#fff"/></svg>`,
+  Io: `<svg viewBox="0 0 32 32" width="26" height="26"><rect x="8" y="8" width="16" height="16" rx="3" fill="#151719"/><circle cx="16" cy="16" r="4" fill="#3155df"/><path d="M12 4v4m8-4v4M12 24v4m8-4v4M4 12h4m-4 8h4M24 12h4m-4 8h4" stroke="#646a73" stroke-width="2" stroke-linecap="round"/></svg>`,
+  Vt: `<svg viewBox="0 0 32 32" width="26" height="26"><path d="M26.8 5.5L16.5 27 6.2 5.5l9.2 1.8 11.4-1.8z" fill="#41D1FF"/><path d="M22 4.5L16 17l-3-4.5L17.5 4l4.5.5z" fill="#BD34FE"/><path d="M16 17l-2 5 2.5-3.5L16 17z" fill="#FFD859"/></svg>`,
   Tw: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M16 9c-3 0-5.5 1.5-6.5 4.5 1.2-1.5 2.6-2 4-1.5 1 .3 1.7 1.1 2.5 1.9C17.3 15.2 19 17 22.5 17c3 0 5.5-1.5 6.5-4.5-1.2 1.5-2.6 2-4 1.5-1-.3-1.7-1.1-2.5-1.9C21.2 10.8 19.5 9 16 9zm-6.5 8c-3 0-5.5 1.5-6.5 4.5 1.2-1.5 2.6-2 4-1.5 1 .3 1.7 1.1 2.5 1.9C10.8 23.2 12.5 25 16 25c3 0 5.5-1.5 6.5-4.5-1.2 1.5-2.6 2-4 1.5-1-.3-1.7-1.1-2.5-1.9C14.7 18.8 13 17 9.5 17z" fill="#06B6D4"/></svg>`,
   Cs: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 4l2.2 21.8L16 28.5l7.8-2.7L26 4H6z" fill="#1572B6"/><path d="M16 6.2v20l6.2-2.1 1.7-17.9H16z" fill="#33A9DC"/><path d="M16 11.5h-5.2l.3 3h4.9v-3zm0 6h-3.4l.2 2.5 3.2.9v-3.4zm0-9h8.3l-.3 3H16v-3zm0 6h5.8l-.5 5.5-5.3 1.5v-7z" fill="#fff"/></svg>`,
   Lf: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M25 6c-8 0-16 8-16 18 0 2 1 3 3 3 8 0 17-9 17-19 0-1-.8-2-4-2zm-6 17c-3-2-6-5-7-9 4 1 8 4 10 7-1 1-2 2-3 2z" fill="#199900"/></svg>`,
@@ -539,576 +407,769 @@ const techLogoMap = {
   Fs: `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M7 23l1.5-15.5 5 5L7 23z" fill="#FFA000"/><path d="M16.5 4.5L7 23l18-3.5L16.5 4.5z" fill="#FFC400"/><path d="M25 19.5l-3.5-13L7 23l18-3.5z" fill="#FF8F00"/></svg>`
 };
 
+const skillCategories = [
+  { key: 'ALL', label: 'All' },
+  { key: 'LANGUAGES', label: 'Languages' },
+  { key: 'FRONTEND', label: 'Frontend' },
+  { key: 'BACKEND', label: 'Backend & APIs' },
+  { key: 'AI_ML', label: 'AI & ML' },
+  { key: 'DATABASES', label: 'Databases' },
+  { key: 'CLOUD_DEVOPS', label: 'Cloud & DevOps' },
+  { key: 'ROBOTICS_CORE', label: 'Robotics & Core' }
+];
+
 function initPeriodicTechMatrix() {
   const grid = $('#periodic-tech-grid');
   const filterBar = $('#tech-filter-bar');
   const panel = $('#element-inspector-panel');
-  if (!grid || !filterBar) return;
+  if (!grid || !filterBar || !panel) return;
 
   let activeFilter = 'ALL';
-  let flipIntervalId = null;
-  let flipStepIndex = 0;
-  let isGridHovered = false;
+  let selectedSkillId = periodicElements[0]?.id || null;
 
-  function renderGrid() {
-    grid.innerHTML = periodicElements
-      .map((elem) => {
-        const isDimmed = activeFilter !== 'ALL' && elem.cat !== activeFilter;
-        const logoSvg = techLogoMap[elem.sym] || `<span style="font-weight:700;font-size:1.1rem">${elem.sym}</span>`;
+  const allowFineTilt =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(pointer: fine) and (hover: hover)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function getFilteredSkills() {
+    return activeFilter === 'ALL'
+      ? periodicElements
+      : periodicElements.filter((s) => s.cat === activeFilter);
+  }
+
+  function renderFilterBar() {
+    filterBar.innerHTML = skillCategories
+      .map((cat) => {
+        const count =
+          cat.key === 'ALL'
+            ? periodicElements.length
+            : periodicElements.filter((s) => s.cat === cat.key).length;
+        const active = activeFilter === cat.key;
         return `
-        <div 
-          class="tech-flip-card ${isDimmed ? 'is-dimmed' : ''}" 
-          data-element-num="${elem.num}"
-          data-cat="${elem.cat}"
-          role="button"
-          tabindex="0"
-          aria-label="${elem.name} (${elem.sym})">
-          <div class="tech-flip-inner">
-            <!-- Front Face: Periodic Chemical Element -->
-            <div class="tech-face tech-face-front">
-              <div class="elem-top-row">
-                <span class="elem-num">${elem.num}</span>
-                <span class="elem-weight">${elem.weight}</span>
-              </div>
-              <span class="elem-sym">${elem.sym}</span>
-              <span class="elem-name">${elem.name}</span>
-              <span class="elem-cat">${elem.cat.replace('_', ' ')}</span>
-            </div>
-            <!-- Back Face: Mechanical Watch Logo Face -->
-            <div class="tech-face tech-face-back">
-              <div class="watch-gear-notch" aria-hidden="true"></div>
-              <div class="tech-logo-svg-wrap">
-                ${logoSvg}
-              </div>
-              <span class="tech-back-name">${elem.name}</span>
-              <span class="tech-back-pill">${elem.cat.replace('_', ' ')}</span>
-            </div>
-          </div>
-        </div>`;
+          <button
+            class="tech-filter-btn ${active ? 'is-active' : ''}"
+            data-tech-filter="${escapeHtml(cat.key)}"
+            type="button"
+            aria-pressed="${String(active)}"
+          >${sanitizeText(cat.label)} <span class="filter-count">[${count}]</span></button>`;
       })
       .join('');
   }
 
-  function showInspector(num) {
-    const elem = periodicElements.find((e) => e.num === num);
-    if (!elem || !panel) return;
-    const logoSvg = techLogoMap[elem.sym] || `<span style="font-weight:700">${elem.sym}</span>`;
+  function renderInspector(skill) {
+    if (!skill) {
+      panel.innerHTML = `<div class="inspector-empty">Select a technology tile to inspect its verified project and engineering evidence.</div>`;
+      return;
+    }
+
+    const catLabel = skillCategories.find((c) => c.key === skill.cat)?.label || skill.cat;
+    const logoSvg = techLogoMap[skill.sym] || `<span class="skill-fallback-sym">${sanitizeText(skill.sym)}</span>`;
+    const relatedProjects = (skill.projectIds || [])
+      .map((pid) => portfolioData.projects.find((p) => p.id === pid))
+      .filter(Boolean);
+
+    const expHtml = skill.experienceRef
+      ? `<div class="inspector-exp-box">
+          <span class="inspector-sub-label">VERIFIED INTERNSHIP EXPERIENCE</span>
+          <p class="inspector-exp-text">${sanitizeText(skill.experienceRef)}</p>
+        </div>`
+      : '';
+
+    const evidenceMapHtml = relatedProjects.length
+      ? `<div class="evidence-map">
+          <span class="inspector-sub-label">SKILL-TO-PROJECT EVIDENCE MAP</span>
+          <div class="evidence-map-diagram" role="region" aria-label="Verified projects using ${sanitizeText(skill.name)}">
+            <div class="evidence-origin-node">
+              <span class="evidence-node-sym">${sanitizeText(skill.sym)}</span>
+              <span class="evidence-node-name">${sanitizeText(skill.name)}</span>
+            </div>
+            <div class="evidence-links-col">
+              ${relatedProjects
+                .map(
+                  (proj) => `
+                <button type="button" class="evidence-project-node" data-open-case="${escapeHtml(proj.id)}">
+                  <span class="evidence-arrow" aria-hidden="true">→</span>
+                  <span class="evidence-proj-info">
+                    <strong>${sanitizeText(proj.title)}</strong>
+                    <small>${sanitizeText(proj.projectType || proj.category)}</small>
+                  </span>
+                </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>`
+      : `<div class="evidence-map">
+          <span class="inspector-sub-label">EVIDENCE CONTEXT</span>
+          <p class="inspector-empty-note">${
+            skill.experienceRef
+              ? 'Verified via MCMH HealthTech Solutions internship workflows.'
+              : 'Documented in academic coursework and resume credentials.'
+          }</p>
+        </div>`;
 
     panel.innerHTML = `
-      <div class="inspector-content">
-        <div class="inspector-symbol-box" style="display:flex;align-items:center;justify-content:center;background:#faf5ff;border-color:#8b5cf6">
-          <div style="transform:scale(1.15)">${logoSvg}</div>
-        </div>
-        <div>
-          <h3 class="inspector-name">${elem.name} <span style="font-size:0.85rem;color:#8b5cf6">(${elem.sym})</span></h3>
-          <span class="inspector-category">${elem.cat.replace('_', ' ')} · ${elem.weight}</span>
-          <p class="inspector-usage">${elem.role}</p>
-        </div>
-        <div class="inspector-projects">
-          <span class="inspector-proj-title">EVIDENCE IN PRODUCTION</span>
-          <div class="inspector-proj-tags">
-            ${elem.projects.map((p) => `<span class="tech-chip">${p}</span>`).join('')}
+      <div class="inspector-card">
+        <div class="inspector-head">
+          <div class="inspector-icon-box">${logoSvg}</div>
+          <div class="inspector-title-wrap">
+            <div class="inspector-badges">
+              <span class="inspector-cat-pill">${sanitizeText(catLabel)}</span>
+              <span class="inspector-evidence-pill">${sanitizeText(skill.evidenceType || 'Project-Proven')}</span>
+            </div>
+            <h3 class="inspector-name">${sanitizeText(skill.name)}</h3>
           </div>
         </div>
+
+        <p class="inspector-usage">${sanitizeText(skill.role)}</p>
+        ${expHtml}
+        ${evidenceMapHtml}
       </div>`;
   }
 
-  // Mechanical Watch-Like Auto-Flip Engine
-  function startWatchAutoFlip() {
-    stopWatchAutoFlip();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let tileTiltUnsubs = [];
 
-    flipIntervalId = setInterval(() => {
-      if (isGridHovered) return;
-      const cards = $$('.tech-flip-card:not(.is-dimmed)', grid);
-      if (!cards.length) return;
-
-      // Staggered rhythmic mechanical flip of 2 cards across the board
-      const cardA = cards[flipStepIndex % cards.length];
-      const cardB = cards[(flipStepIndex + 7) % cards.length];
-
-      if (cardA && !cardA.matches(':hover')) {
-        cardA.classList.toggle('is-flipped');
-      }
-      if (cardB && !cardB.matches(':hover')) {
-        setTimeout(() => {
-          if (!isGridHovered) cardB.classList.toggle('is-flipped');
-        }, 300);
-      }
-
-      flipStepIndex = (flipStepIndex + 1) % cards.length;
-    }, 1500);
-  }
-
-  function stopWatchAutoFlip() {
-    if (flipIntervalId) {
-      clearInterval(flipIntervalId);
-      flipIntervalId = null;
+  function renderGrid() {
+    const filtered = getFilteredSkills();
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="skills-empty-state">No skills found in this category.</div>`;
+      renderInspector(null);
+      return;
     }
+
+    if (!filtered.some((s) => s.id === selectedSkillId)) {
+      selectedSkillId = filtered[0].id;
+    }
+
+    grid.innerHTML = filtered
+      .map((skill) => {
+        const isSelected = skill.id === selectedSkillId;
+        const logoSvg = techLogoMap[skill.sym] || `<span class="skill-fallback-sym">${sanitizeText(skill.sym)}</span>`;
+        const catLabel = skillCategories.find((c) => c.key === skill.cat)?.label || skill.cat;
+
+        return `
+          <button
+            type="button"
+            class="skill-tile ${isSelected ? 'is-selected' : ''}"
+            data-skill-id="${escapeHtml(skill.id)}"
+            data-cat="${escapeHtml(skill.cat)}"
+            aria-pressed="${String(isSelected)}"
+          >
+            <div class="skill-tile-top">
+              <span class="skill-tile-icon">${logoSvg}</span>
+              <span class="skill-tile-sym">${sanitizeText(skill.sym)}</span>
+            </div>
+            <span class="skill-tile-name">${sanitizeText(skill.name)}</span>
+            <span class="skill-tile-cat">${sanitizeText(catLabel)}</span>
+          </button>`;
+      })
+      .join('');
+
+    const activeSkill = filtered.find((s) => s.id === selectedSkillId) || filtered[0];
+    renderInspector(activeSkill);
+
+    if (tileTiltUnsubs.length) {
+      tileTiltUnsubs.forEach((u) => u());
+      tileTiltUnsubs = [];
+    }
+    $$('.skill-tile', grid).forEach((tile) => {
+      tileTiltUnsubs.push(bindPointerTilt(tile, { maxDeg: 3, perspective: 600 }));
+    });
   }
 
-  // Hover over the grid: Immediately PAUSE auto-flip
-  grid.addEventListener('mouseenter', () => {
-    isGridHovered = true;
-    stopWatchAutoFlip();
-  });
+  function selectSkillById(skillId) {
+    const skill = periodicElements.find((s) => s.id === skillId);
+    if (!skill) return;
+    if (activeFilter !== 'ALL' && skill.cat !== activeFilter) {
+      activeFilter = 'ALL';
+      renderFilterBar();
+    }
+    selectedSkillId = skill.id;
+    renderGrid();
+  }
 
-  // Leaving the grid: Resume gentle auto-flip
-  grid.addEventListener('mouseleave', () => {
-    isGridHovered = false;
-    startWatchAutoFlip();
-  });
+  window.__selectSkillById = selectSkillById;
 
-  // When cursor comes onto any card: Stop and flip to TECH STACK face visible!
-  grid.addEventListener('mouseover', (e) => {
-    const card = e.target.closest('.tech-flip-card');
-    if (!card) return;
-    isGridHovered = true;
-    stopWatchAutoFlip();
-
-    // Ensure the hovered card is flipped to the tech stack / logo side
-    card.classList.add('is-flipped');
-    const num = parseInt(card.dataset.elementNum, 10);
-    showInspector(num);
-  });
-
-  // Click card toggles flip and plays audio
   grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.tech-flip-card');
-    if (!card) return;
-    card.classList.toggle('is-flipped');
-    const num = parseInt(card.dataset.elementNum, 10);
-    showInspector(num);
+    const tile = e.target.closest('[data-skill-id]');
+    if (!tile) return;
+    selectedSkillId = tile.dataset.skillId;
+    renderGrid();
     audio.playClick();
-    audio.triggerHaptic(8);
   });
 
-  // Filter Buttons
   filterBar.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tech-filter]');
     if (!btn) return;
     activeFilter = btn.dataset.techFilter;
-    $$('.tech-filter-btn', filterBar).forEach((b) => {
-      const isSelected = b === btn;
-      b.classList.toggle('is-active', isSelected);
-      b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    });
+    renderFilterBar();
     renderGrid();
-    startWatchAutoFlip();
     audio.playClick();
-    audio.triggerHaptic(10);
   });
 
-  // Keyboard navigation & accessibility for periodic element cards
-  grid.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      const card = e.target.closest('.tech-flip-card');
-      if (card) {
-        e.preventDefault();
-        card.classList.toggle('is-flipped');
-        const num = parseInt(card.dataset.elementNum, 10);
-        showInspector(num);
-        audio.playClick();
-        audio.triggerHaptic(8);
-      }
-    }
-  });
-
-  grid.addEventListener('focusin', (e) => {
-    const card = e.target.closest('.tech-flip-card');
-    if (card) {
-      isGridHovered = true;
-      stopWatchAutoFlip();
-      const num = parseInt(card.dataset.elementNum, 10);
-      showInspector(num);
-    }
-  });
-
-  grid.addEventListener('focusout', () => {
-    isGridHovered = false;
-    startWatchAutoFlip();
-  });
-
+  renderFilterBar();
   renderGrid();
-  showInspector(1);
-  startWatchAutoFlip();
 }
 
 /* -------------------------------------------------------------
-   06. Horizontal Project Showcase with Auto-Glide, Drag & Audio
+   06. Unified Engineering Exhibition, Diagrams & Living Graphics
 ------------------------------------------------------------- */
-function initHorizontalProjectReel() {
-  const track = $('#horizontal-reel-track');
-  const container = $('#horizontal-reel-container');
-  const statusDot = $('.glide-status-dot');
-  const statusText = $('#glide-status-text');
-  const prevBtn = $('#reel-prev-btn');
-  const nextBtn = $('#reel-next-btn');
+function renderArchitectureDiagram(project) {
+  const nodes = Array.isArray(project.architectureNodes) ? project.architectureNodes : [];
+  if (!nodes.length) {
+    return `<pre class="case-code-block"><code>${sanitizeText(project.architecture)}</code></pre>`;
+  }
 
-  if (!track || !container) return;
-
-  // Render cards in exact priority order 1 to 9
-  track.innerHTML = portfolioData.projects
-    .map((project) => {
-      const liveBtn = project.demo
-        ? `<a class="action-btn action-live" href="${safeUrl(project.demo)}" target="_blank" rel="noopener noreferrer">LIVE ↗</a>`
-        : '';
-      const githubBtn = project.github
-        ? `<a class="action-btn action-github" href="${safeUrl(project.github)}" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>`
-        : '';
-
-      return `
-      <article class="reel-card" data-project-id="${escapeHtml(project.id)}">
-        <div class="card-meta-bar">
-          <span class="card-number">${escapeHtml(project.number)}</span>
-          <span class="card-category">${sanitizeText(project.category)}</span>
+  return `
+    <div class="arch-diagram" role="img" aria-label="System architecture flow: ${sanitizeText(project.architecture)}">
+      ${nodes
+        .map(
+          (node, idx) => `
+        <div class="arch-node">
+          <span class="arch-node-title">${sanitizeText(node.label)}</span>
+          <span class="arch-node-sub">${sanitizeText(node.sub)}</span>
         </div>
-        
-        <h3 class="card-title">
-          <button type="button" class="card-title-btn" data-open-case="${escapeHtml(project.id)}">
-            ${sanitizeText(project.title)}
-          </button>
-        </h3>
-        
-        <p class="card-tagline">${sanitizeText(project.tagline)}</p>
-        
-        <div class="card-schematic" aria-hidden="true">
-          <div class="schematic-inner">
-            <span class="schematic-label">SYSTEM ARCHITECTURE</span>
-            <code class="schematic-flow">${sanitizeText(project.architecture)}</code>
+        ${
+          idx < nodes.length - 1
+            ? `<div class="arch-connector" aria-hidden="true">
+                <svg viewBox="0 0 36 16" width="36" height="16">
+                  <line x1="2" y1="8" x2="28" y2="8" class="arch-line" />
+                  <polyline points="24,4 30,8 24,12" fill="none" class="arch-arrow" />
+                </svg>
+              </div>`
+            : ''
+        }`
+        )
+        .join('')}
+    </div>`;
+}
+
+function renderLivingGraphic(project, compact = false) {
+  if (!project.livingGraphic) return '';
+
+  const tag = `<span class="living-badge">ILLUSTRATIVE PIPELINE · DEMO VISUAL</span>`;
+
+  if (project.livingGraphic === 'chord-map') {
+    return `
+      <div class="living-graphic living-chord ${compact ? 'is-compact' : ''}" data-living-observe>
+        ${tag}
+        <svg viewBox="0 0 320 110" class="living-svg" aria-label="Illustrative CHORD multi-tier dispatch coordination flow">
+          <path d="M 48 68 Q 160 18 272 58" class="flow-path" fill="none" />
+          <path d="M 48 68 Q 160 95 272 58" class="flow-path flow-path-alt" fill="none" />
+          <circle cx="48" cy="68" r="14" class="node-pulse" />
+          <circle cx="48" cy="68" r="6" class="node-core node-alert" />
+          <text x="48" y="96" text-anchor="middle" class="svg-lbl">CITIZEN SOS</text>
+
+          <circle cx="160" cy="42" r="7" class="node-core node-accent" />
+          <text x="160" y="25" text-anchor="middle" class="svg-lbl">AI TRIAGE</text>
+
+          <circle cx="272" cy="58" r="8" class="node-core node-ink" />
+          <text x="272" y="84" text-anchor="middle" class="svg-lbl">DDMA COMMAND</text>
+        </svg>
+      </div>`;
+  }
+
+  if (project.livingGraphic === 'onemeal-flow') {
+    return `
+      <div class="living-graphic living-onemeal ${compact ? 'is-compact' : ''}" data-living-observe>
+        ${tag}
+        <div class="workflow-strip">
+          <div class="wf-step"><span class="wf-dot"></span><span>Donor Post</span></div>
+          <span class="wf-link"></span>
+          <div class="wf-step wf-accent"><span class="wf-dot"></span><span>Gemini Vision</span></div>
+          <span class="wf-link"></span>
+          <div class="wf-step"><span class="wf-dot"></span><span>OSM Pickup</span></div>
+        </div>
+      </div>`;
+  }
+
+  if (project.livingGraphic === 'ct-pipeline') {
+    return `
+      <div class="living-graphic living-ct ${compact ? 'is-compact' : ''}" data-living-observe>
+        <span class="living-badge">ILLUSTRATIVE ACADEMIC PIPELINE · NOT FOR CLINICAL USE</span>
+        <svg viewBox="0 0 320 110" class="living-svg" aria-label="Illustrative anonymized brain CT processing and lesion mask pipeline">
+          <rect x="20" y="18" width="64" height="64" rx="6" class="ct-box" />
+          <circle cx="52" cy="50" r="22" class="ct-slice" />
+          <ellipse cx="59" cy="46" rx="7" ry="9" class="ct-lesion" />
+          <line x1="22" y1="22" x2="82" y2="22" class="ct-scanline" />
+          <text x="52" y="98" text-anchor="middle" class="svg-lbl">CT SLICE</text>
+
+          <line x1="94" y1="50" x2="128" y2="50" class="flow-path" />
+          <rect x="132" y="28" width="72" height="44" rx="4" class="ct-cnn" />
+          <text x="168" y="48" text-anchor="middle" class="svg-lbl-strong">TF CNN</text>
+          <text x="168" y="61" text-anchor="middle" class="svg-lbl">SEGMENT</text>
+
+          <line x1="210" y1="50" x2="240" y2="50" class="flow-path" />
+          <rect x="244" y="24" width="58" height="52" rx="4" class="ct-out" />
+          <text x="273" y="48" text-anchor="middle" class="svg-lbl-strong">MASK</text>
+          <text x="273" y="62" text-anchor="middle" class="svg-lbl">MONGODB</text>
+        </svg>
+      </div>`;
+  }
+
+  if (project.livingGraphic === 'robot-arm') {
+    return `
+      <div class="living-graphic living-arm ${compact ? 'is-compact' : ''}" data-living-observe>
+        ${tag}
+        <div class="arm-preview-bar">
+          <span>Flutter 3D UI → HC-05 Bluetooth → Arduino C++ → PCA9685 6-DOF Servos</span>
+          <button type="button" class="arm-launch-btn" data-open-case="robo-app">Launch Interactive 6-DOF Model →</button>
+        </div>
+      </div>`;
+  }
+
+  if (project.livingGraphic === 'iot-telemetry') {
+    return `
+      <div class="living-graphic living-iot ${compact ? 'is-compact' : ''}" data-living-observe>
+        <span class="living-badge">ILLUSTRATIVE TELEMETRY WAVEFORM · DEMO DATA</span>
+        <svg viewBox="0 0 320 64" class="living-svg" aria-label="Illustrative IoT AC sensor waveform">
+          <polyline points="0,38 35,38 50,16 65,50 80,26 95,38 140,38 158,14 176,48 194,28 212,38 260,38 278,20 296,44 320,38" fill="none" class="iot-wave" />
+        </svg>
+      </div>`;
+  }
+
+  return '';
+}
+
+function initProjectExhibition() {
+  const featuredGrid = $('#featured-projects-grid');
+  const supportingGrid = $('#supporting-projects-grid');
+  const featuredHeader = $('#featured-tier-header');
+  const supportingHeader = $('#supporting-tier-header');
+  const filterBar = $('#work-filter-bar');
+  const countAll = $('#count-all');
+
+  if (!featuredGrid || !supportingGrid) return;
+
+  let activeFilter = 'all';
+  if (countAll) countAll.textContent = `[${portfolioData.projects.length}]`;
+
+  function buildCard(project, isFeatured) {
+    const liveBtn = project.demo
+      ? `<a class="action-btn action-live" href="${safeUrl(project.demo)}" target="_blank" rel="noopener noreferrer">LIVE DEMO ↗</a>`
+      : '';
+    const githubBtn = project.github
+      ? `<a class="action-btn action-github" href="${safeUrl(project.github)}" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>`
+      : '';
+
+    const previewHtml = project.previewImage
+      ? `<div class="project-media-wrap">
+          <img
+            src="${safeUrl(project.previewImage)}"
+            alt="${sanitizeText(project.previewAlt || project.title)}"
+            loading="lazy"
+            width="1280"
+            height="800"
+            class="project-preview-img"
+          />
+          <span class="project-status-badge">${sanitizeText(project.status || project.projectType)}</span>
+        </div>`
+      : `<div class="project-media-wrap project-media-diagram">
+          <span class="project-status-badge">${sanitizeText(project.status || project.projectType)}</span>
+          ${renderLivingGraphic(project, true) || renderArchitectureDiagram(project)}
+        </div>`;
+
+    return `
+      <article class="project-card ${isFeatured ? 'project-card-featured' : 'project-card-supporting'}" data-project-id="${escapeHtml(project.id)}">
+        ${isFeatured ? previewHtml : ''}
+        <div class="project-card-body">
+          <div class="card-meta-bar">
+            <span class="card-number">${escapeHtml(project.number)}</span>
+            <span class="card-category">${sanitizeText(project.domain || project.category)}</span>
+          </div>
+
+          <h3 class="card-title">
+            <button type="button" class="card-title-btn" data-open-case="${escapeHtml(project.id)}">
+              ${sanitizeText(project.title)}
+            </button>
+          </h3>
+
+          <p class="card-tagline">${sanitizeText(project.tagline)}</p>
+          <p class="card-summary">${sanitizeText(isFeatured ? project.solution : project.summary)}</p>
+
+          ${isFeatured && project.previewImage ? renderLivingGraphic(project, true) : ''}
+          ${!isFeatured ? renderArchitectureDiagram(project) : ''}
+
+          <div class="card-chips">
+            ${project.technologies
+              .slice(0, isFeatured ? 5 : 4)
+              .map((tech) => `<span class="tech-chip">${sanitizeText(tech)}</span>`)
+              .join('')}
+          </div>
+
+          <div class="card-action-bar">
+            <button type="button" class="action-btn action-case" data-open-case="${escapeHtml(project.id)}">
+              CASE STUDY →
+            </button>
+            ${liveBtn}
+            ${githubBtn}
           </div>
         </div>
-        
-        <div class="card-chips">
-          ${project.technologies
-            .slice(0, 5)
-            .map((tech) => `<span class="tech-chip">${sanitizeText(tech)}</span>`)
-            .join('')}
-        </div>
-        
-        <div class="card-action-bar">
-          <button type="button" class="action-btn action-case" data-open-case="${escapeHtml(project.id)}">
-            CASE STUDY →
-          </button>
-          ${liveBtn}
-          ${githubBtn}
-        </div>
       </article>`;
-    })
-    .join('');
-
-  // Continuous auto-glide engine
-  function glideStep() {
-    if (!isReelPaused && container) {
-      container.scrollLeft += reelSpeed;
-      const maxScroll = container.scrollWidth - container.clientWidth;
-      if (container.scrollLeft >= maxScroll - 2) {
-        container.scrollLeft = 0;
-      }
-    }
-    reelAnimFrameId = requestAnimationFrame(glideStep);
   }
 
-  // Pause / resume auto-glide on both hover and focus-within (PRJ-004)
-  const pauseGlide = () => {
-    isReelPaused = true;
-    if (statusText) statusText.textContent = '❚❚ PAUSED';
-    if (statusDot) statusDot.classList.add('is-paused');
-  };
+  function renderProjects() {
+    const filtered = portfolioData.projects.filter((p) =>
+      activeFilter === 'all' ? true : Array.isArray(p.filterCategories) && p.filterCategories.includes(activeFilter)
+    );
 
-  const resumeGlide = () => {
-    if (!container.matches(':hover') && !container.contains(document.activeElement)) {
-      isReelPaused = false;
-      if (statusText) statusText.textContent = 'SLOW GLIDE';
-      if (statusDot) statusDot.classList.remove('is-paused');
-    }
-  };
+    const featured = filtered.filter((p) => p.featured);
+    const supporting = filtered.filter((p) => !p.featured);
 
-  container.addEventListener('mouseenter', pauseGlide);
-  container.addEventListener('mouseleave', resumeGlide);
-  container.addEventListener('focusin', pauseGlide);
-  container.addEventListener('focusout', resumeGlide);
+    if (featuredHeader) featuredHeader.style.display = featured.length ? 'flex' : 'none';
+    if (supportingHeader) supportingHeader.style.display = supporting.length ? 'flex' : 'none';
 
-  // Manual Prev / Next arrows (PRJ-002, PRJ-003)
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      audio.playWhoosh();
-      pauseGlide();
-      container.scrollBy({ left: -420, behavior: 'smooth' });
+    featuredGrid.innerHTML = featured.map((p) => buildCard(p, true)).join('');
+    supportingGrid.innerHTML = supporting.map((p) => buildCard(p, false)).join('');
+
+    observeLivingGraphics();
+    initProjectCardTilt();
+  }
+
+  if (filterBar) {
+    filterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-work-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.workFilter;
+      $$('.work-filter-btn', filterBar).forEach((b) => {
+        const selected = b === btn;
+        b.classList.toggle('is-active', selected);
+        b.setAttribute('aria-pressed', String(selected));
+      });
+      renderProjects();
+      audio.playClick();
     });
   }
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      audio.playWhoosh();
-      pauseGlide();
-      container.scrollBy({ left: 420, behavior: 'smooth' });
-    });
-  }
+  renderProjects();
+}
 
-  // Mouse drag-to-scroll with distance threshold (PRJ-005)
-  let isDragging = false;
-  let startX = 0;
-  let startScrollLeft = 0;
-  let hasMovedFar = false;
+let livingObserver = null;
+let livingVisibilityBound = false;
 
-  container.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    hasMovedFar = false;
-    pauseGlide();
-    startX = e.pageX - container.offsetLeft;
-    startScrollLeft = container.scrollLeft;
-  });
+function observeLivingGraphics() {
+  const nodes = $$('[data-living-observe]');
+  if (!nodes.length || !('IntersectionObserver' in window)) return;
 
-  window.addEventListener('mouseup', () => {
-    if (isDragging) {
-      isDragging = false;
-      container.classList.remove('is-dragging');
-      setTimeout(() => {
-        hasMovedFar = false;
-      }, 50);
-      resumeGlide();
-    }
-  });
-
-  container.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    const x = e.pageX - container.offsetLeft;
-    const delta = Math.abs(x - startX);
-    if (delta > 6) {
-      hasMovedFar = true;
-      container.classList.add('is-dragging');
-      e.preventDefault();
-      container.scrollLeft = startScrollLeft - (x - startX) * 1.5;
-    }
-  });
-
-  // Capture click on container: if hasMovedFar, suppress click event
-  container.addEventListener(
-    'click',
-    (e) => {
-      if (hasMovedFar) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+  if (livingObserver) livingObserver.disconnect();
+  livingObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('is-visible', entry.isIntersecting && !document.hidden);
+      });
     },
-    true
+    { threshold: 0.15 }
   );
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    reelAnimFrameId = requestAnimationFrame(glideStep);
+  nodes.forEach((el) => livingObserver.observe(el));
+
+  if (!livingVisibilityBound) {
+    livingVisibilityBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        $$('[data-living-observe].is-visible').forEach((el) => el.classList.remove('is-visible'));
+      }
+    });
   }
 }
 
+let projectTiltUnsubs = [];
+
+function initProjectCardTilt() {
+  if (projectTiltUnsubs.length) {
+    projectTiltUnsubs.forEach((u) => u());
+    projectTiltUnsubs = [];
+  }
+
+  $$('.project-card').forEach((card) => {
+    projectTiltUnsubs.push(
+      bindPointerTilt(card, {
+        maxDeg: 2.5,
+        perspective: 900,
+        onMoveExtra: (px, py) => {
+          card.style.setProperty('--mx', `${Math.round(px * 100)}%`);
+          card.style.setProperty('--my', `${Math.round(py * 100)}%`);
+        }
+      })
+    );
+  });
+}
+
 /* -------------------------------------------------------------
-   07. Experience Timeline
+   07. Interactive Professional Experience Timeline (A09 + A05)
 ------------------------------------------------------------- */
 function initExperienceSection() {
   const container = $('#experience-list');
   if (!container) return;
 
   container.innerHTML = portfolioData.experience
-    .map(
-      (item) => `
-    <article class="timeline-item open">
-      <button type="button" class="timeline-trigger" aria-expanded="true">
-        <span class="timeline-period">${cleanText(item.period)} · ${cleanText(item.type || 'SDE Internship')}</span>
-        <strong class="timeline-company">${cleanText(item.company)}</strong>
-        <em class="timeline-role">${cleanText(item.role)}</em>
-      </button>
-      <div class="timeline-detail">
-        <div class="timeline-badge-row">
-          <span class="timeline-verified-tag">
-            <span class="timeline-live-dot"></span> VERIFIED SDE CREDENTIAL
-          </span>
-          <span class="timeline-location-tag">${cleanText(item.location || 'Maharashtra, India')}</span>
+    .map((item) => {
+      const contribs = Array.isArray(item.contributions) ? item.contributions : [];
+      const pipeline = Array.isArray(item.illustrativePipeline) ? item.illustrativePipeline : [];
+
+      return `
+      <article class="exp-card">
+        <header class="exp-header">
+          <div class="exp-title-group">
+            <span class="exp-period">${sanitizeText(item.period)} · ${sanitizeText(item.type)}</span>
+            <h3 class="exp-company">${sanitizeText(item.company)}</h3>
+            <p class="exp-role">${sanitizeText(item.role)} · ${sanitizeText(item.location)}</p>
+          </div>
+          <span class="exp-cert-badge">Certified Letter · ${sanitizeText(item.certificateDate)}</span>
+        </header>
+
+        <p class="exp-summary">${sanitizeText(item.description)}</p>
+
+        <div class="exp-stack-row">
+          ${item.stack.map((tech) => `<span class="tech-chip">${sanitizeText(tech)}</span>`).join('')}
         </div>
-        <p class="timeline-desc">${cleanText(item.description)}</p>
-        <div class="timeline-stack">
-          ${item.stack.map((tech) => `<span class="tech-chip">${cleanText(tech)}</span>`).join('')}
-        </div>
-        <ul class="timeline-bullets">
-          ${item.points.map((pt) => `<li>${cleanText(pt)}</li>`).join('')}
-        </ul>
-        <div class="timeline-actions-row">
-          <a class="timeline-doc-btn btn-cert" href="/assets/experience/MCMH_Internship_Experience_Letter.pdf" target="_blank" rel="noopener noreferrer">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span>VIEW EXPERIENCE LETTER (PDF)</span> ↗
+
+        ${
+          contribs.length
+            ? `<div class="exp-contrib-section">
+                <span class="tier-label">TECHNICAL CONTRIBUTION AREAS</span>
+                <div class="exp-contrib-tabs" role="tablist" aria-label="Internship technical contribution categories">
+                  ${contribs
+                    .map(
+                      (c, idx) => `
+                    <button
+                      type="button"
+                      class="exp-contrib-tab ${idx === 0 ? 'is-active' : ''}"
+                      id="exp-tab-${idx}"
+                      role="tab"
+                      aria-selected="${idx === 0 ? 'true' : 'false'}"
+                      aria-controls="exp-contrib-panel"
+                      tabindex="${idx === 0 ? '0' : '-1'}"
+                      data-contrib-idx="${idx}"
+                    >${sanitizeText(c.label)}</button>`
+                    )
+                    .join('')}
+                </div>
+                <div class="exp-contrib-panel" role="tabpanel" id="exp-contrib-panel" aria-labelledby="exp-tab-0" aria-live="polite"></div>
+              </div>`
+            : ''
+        }
+
+        ${
+          pipeline.length
+            ? `<div class="exp-pipeline-section" data-living-observe>
+                <span class="living-badge">ILLUSTRATIVE TECHNOLOGY WORKFLOW · BASED ON DOCUMENTED STACK</span>
+                ${renderArchitectureDiagram({
+                  architecture: pipeline.map((n) => n.label).join(' → '),
+                  architectureNodes: pipeline
+                })}
+              </div>`
+            : ''
+        }
+
+        <div class="exp-actions-row">
+          <a class="action-btn action-case" href="${safeUrl(item.certificatePath)}" target="_blank" rel="noopener noreferrer">
+            VIEW EXPERIENCE LETTER (PDF) ↗
           </a>
-          <a class="timeline-doc-btn btn-res" href="/assets/resume/Piyush_Sonawane_Software_Engineer_Intern.pdf" target="_blank" rel="noopener noreferrer">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>DOWNLOAD SDE RESUME (PDF)</span> ↗
+          <a class="action-btn action-github" href="${safeUrl(portfolioData.profile.resume)}" target="_blank" rel="noopener noreferrer">
+            VIEW SDE RESUME (PDF) ↗
           </a>
         </div>
-      </div>
-    </article>`
-    )
+      </article>`;
+    })
     .join('');
 
-  container.addEventListener('click', (e) => {
-    const trigger = e.target.closest('.timeline-trigger');
-    if (!trigger) return;
-    const parent = trigger.closest('.timeline-item');
-    const isNowOpen = parent.classList.toggle('open');
-    trigger.setAttribute('aria-expanded', String(isNowOpen));
-    audio.playClick();
-  });
+  const item = portfolioData.experience[0];
+  const panel = $('#exp-contrib-panel', container);
+  const tabs = $$('.exp-contrib-tab', container);
+
+  function renderContribution(idx) {
+    if (!item || !Array.isArray(item.contributions) || !panel) return;
+    const c = item.contributions[idx];
+    if (!c) return;
+    panel.innerHTML = `
+      <div class="contrib-detail">
+        <div class="contrib-meta">
+          <strong class="contrib-title">${sanitizeText(c.label)}</strong>
+          <div class="contrib-chips">
+            ${c.tech.map((t) => `<span class="tech-chip">${sanitizeText(t)}</span>`).join('')}
+          </div>
+        </div>
+        <p class="contrib-text"><strong>Responsibility:</strong> ${sanitizeText(c.responsibility)}</p>
+        <p class="contrib-text"><strong>Workflow Impact:</strong> ${sanitizeText(c.impact)}</p>
+      </div>`;
+  }
+
+  if (tabs.length && panel) {
+    renderContribution(0);
+    const activateTab = (idx) => {
+      tabs.forEach((t, tIdx) => {
+        const active = tIdx === idx;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      panel.setAttribute('aria-labelledby', `exp-tab-${idx}`);
+      renderContribution(idx);
+      audio.playClick();
+    };
+
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('.exp-contrib-tab');
+      if (!btn) return;
+      activateTab(parseInt(btn.dataset.contribIdx, 10));
+    });
+
+    container.addEventListener('keydown', (e) => {
+      const btn = e.target.closest('.exp-contrib-tab');
+      if (!btn) return;
+      const cur = parseInt(btn.dataset.contribIdx, 10);
+      let next = null;
+      if (e.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        tabs[next].focus();
+        activateTab(next);
+      }
+    });
+  }
+
+  observeLivingGraphics();
 }
 
 /* -------------------------------------------------------------
-   08. The Lab Builds
-------------------------------------------------------------- */
-function initLabSection() {
-  const container = $('#lab-list');
-  if (!container) return;
-
-  container.innerHTML = portfolioData.labBuilds
-    .map(
-      (lab) => `
-    <article class="lab-card">
-      <div class="lab-tag-row">
-        <span class="lab-tag">${sanitizeText(lab.tag)}</span>
-      </div>
-      <h3 class="lab-title">${sanitizeText(lab.name)}</h3>
-      <p class="lab-desc">${sanitizeText(lab.description)}</p>
-      <div class="lab-tech">${sanitizeText(lab.tech)}</div>
-      <div class="lab-links">
-        ${lab.demo ? `<a class="lab-link" href="${safeUrl(lab.demo)}" target="_blank" rel="noopener noreferrer">LIVE DEMO ↗</a>` : ''}
-        ${lab.github ? `<a class="lab-link" href="${safeUrl(lab.github)}" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>` : ''}
-      </div>
-    </article>`
-    )
-    .join('');
-}
-
-/* -------------------------------------------------------------
-   09. Contact Section
+   08. Contact Section
 ------------------------------------------------------------- */
 function initContactSection() {
   const { profile } = portfolioData;
   const container = $('#contact-links');
-  if (!container) return;
+  const copyStatus = $('#copy-email-status');
+  const backToTop = $('#back-to-top-btn');
 
-  const links = [
-    ['EMAIL', `mailto:${profile.email}`, false],
-    ['PHONE', `tel:${profile.phone.replace(/[^0-9+]/g, '')}`, false],
-    ['GITHUB', profile.social.github, true],
-    ['LINKEDIN', profile.social.linkedin, true],
-    ['SDE RESUME (PDF)', '/assets/resume/Piyush_Sonawane_Software_Engineer_Intern.pdf', true],
-    ['INTERNSHIP LETTER (PDF)', '/assets/experience/MCMH_Internship_Experience_Letter.pdf', true]
-  ];
+  if (container) {
+    container.innerHTML = `
+      <a class="contact-btn contact-btn-primary" href="${safeUrl(`mailto:${profile.email}`)}">
+        Send Email →
+      </a>
+      <button type="button" class="contact-btn contact-btn-secondary" id="copy-email-btn">
+        Copy Email
+      </button>
+      <a class="contact-btn contact-btn-secondary" href="${safeUrl(profile.social.linkedin)}" target="_blank" rel="noopener noreferrer">
+        LinkedIn ↗
+      </a>
+      <a class="contact-btn contact-btn-secondary" href="${safeUrl(profile.social.github)}" target="_blank" rel="noopener noreferrer">
+        GitHub ↗
+      </a>
+      <a class="contact-btn contact-btn-secondary" href="${safeUrl(profile.social.corePortfolio)}" target="_blank" rel="noopener noreferrer">
+        Core Engineering Portfolio ↗
+      </a>`;
 
-  container.innerHTML = links
-    .map(
-      ([label, url, external]) => `
-    <a class="contact-pill-btn" href="${url}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
-      ${label} →
-    </a>`
-    )
-    .join('');
+    const copyBtn = $('#copy-email-btn', container);
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(profile.email);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = profile.email;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          copyBtn.textContent = 'Copied ✓';
+          if (copyStatus) copyStatus.textContent = `Copied ${profile.email} to clipboard.`;
+          audio.playChime();
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Email';
+          }, 2400);
+        } else if (copyStatus) {
+          copyStatus.innerHTML = `Clipboard unavailable — copy manually: <span class="selectable-email">${escapeHtml(profile.email)}</span>`;
+        }
+      });
+    }
+  }
+
+  if (backToTop) {
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
 }
 
 /* -------------------------------------------------------------
-   09b. 3D Pixar Avatar Interaction & Waving Sound Effects
+   09b. Interactive Personal Avatar (A13)
 ------------------------------------------------------------- */
 function initPixarAvatarInteraction() {
   const card = $('#avatar-interactive-card');
   const speechBubble = $('#avatar-speech-bubble');
-  const waveIcon = $('#bubble-wave-icon');
-
+  const msgEl = $('#avatar-bubble-msg');
   if (!card) return;
 
-  // 3D card tilt tracking cursor
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+  const greetings = [
+    "Hey! I'm Piyush — let's connect.",
+    'Open to SWE, AI/ML & Robotics internships.',
+    'Check out my resume or send an email!'
+  ];
+  let greetingIdx = 0;
 
-    const rotX = ((y - centerY) / centerY) * -12;
-    const rotY = ((x - centerX) / centerX) * 12;
+  bindPointerTilt(card, { maxDeg: 3, perspective: 850 });
 
-    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
-  });
-
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)';
-  });
-
-  card.addEventListener('mouseenter', () => {
-    audio.playWhoosh();
-    audio.triggerHaptic(12);
-  });
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        card.classList.toggle('is-visible', (entries[0]?.isIntersecting ?? false) && !document.hidden);
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(card);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) card.classList.remove('is-visible');
+    });
+  }
 
   card.addEventListener('click', () => {
-    audio.playChime();
-    audio.triggerHaptic([15, 30, 20]);
-    if (speechBubble) {
-      speechBubble.style.transform = 'scale(1.15)';
+    greetingIdx = (greetingIdx + 1) % greetings.length;
+    if (msgEl) msgEl.textContent = greetings[greetingIdx];
+    card.classList.remove('is-waving');
+    void card.offsetWidth;
+    if (!prefersReducedMotion()) card.classList.add('is-waving');
+    if (speechBubble && !prefersReducedMotion()) {
+      speechBubble.style.transform = 'scale(1.04)';
       setTimeout(() => {
         speechBubble.style.transform = '';
-      }, 350);
+      }, 240);
     }
-  });
-}
-
-function initPreziPortal() {
-  const portal = $('#prezi-portal');
-  if (!portal) return;
-
-  portal.addEventListener('click', () => {
-    triggerSpatialFlight('#about');
+    audio.playChime();
+    audio.triggerHaptic(12);
   });
 }
 
 /* -------------------------------------------------------------
-   10. First Viewport Portrait & Parallax
+   10. Hero Portrait Toggle
 ------------------------------------------------------------- */
 function initPortraitInteraction() {
   const portraitBtn = $('#portrait-trigger');
-  const hero = $('#hero');
-  const portrait = $('.portrait');
-  const heroWord = $('.hero-word');
-  const sigLeft = $('.signature-left');
-  const sigRight = $('.signature-right');
-
   if (portraitBtn) {
     portraitBtn.addEventListener('click', () => {
       portraitBtn.classList.toggle('is-color');
       audio.playClick();
-    });
-  }
-
-  if (
-    hero &&
-    portrait &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    window.matchMedia('(pointer: fine)').matches
-  ) {
-    hero.addEventListener('mousemove', (e) => {
-      const rect = hero.getBoundingClientRect();
-      const normX = (e.clientX - rect.left) / rect.width - 0.5;
-      const normY = (e.clientY - rect.top) / rect.height - 0.5;
-
-      portrait.style.transform = `translate3d(${normX * 8}px, ${normY * 8}px, 0)`;
-      if (heroWord) {
-        heroWord.style.transform = `translate(-50%, -50%) translate3d(${normX * -4}px, ${normY * -4}px, 0)`;
-      }
-      if (sigLeft) {
-        sigLeft.style.transform = `rotate(-14deg) translate3d(${normX * 5}px, ${normY * 5}px, 0)`;
-      }
-      if (sigRight) {
-        sigRight.style.transform = `rotate(-12deg) translate3d(${normX * 5}px, ${normY * 5}px, 0)`;
-      }
-    });
-
-    hero.addEventListener('mouseleave', () => {
-      portrait.style.transform = '';
-      if (heroWord) heroWord.style.transform = 'translate(-50%, -50%)';
-      if (sigLeft) sigLeft.style.transform = 'rotate(-14deg)';
-      if (sigRight) sigRight.style.transform = 'rotate(-12deg)';
     });
   }
 }
@@ -1165,8 +1226,12 @@ function initDialogHandlers() {
       }
     });
 
-    // Focus restoration on close
+    // Focus restoration and simulator cleanup on close
     dialog.addEventListener('close', () => {
+      if (dialog.id === 'case-dialog' && typeof activeArmCleanup === 'function') {
+        activeArmCleanup();
+        activeArmCleanup = null;
+      }
       if (lastActiveTrigger && typeof lastActiveTrigger.focus === 'function') {
         lastActiveTrigger.focus();
       }
@@ -1177,60 +1242,99 @@ function initDialogHandlers() {
     caseClose.addEventListener('click', () => caseDialog.close());
   }
 
-  // Open Case Study Modal
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-open-case]');
-    if (!trigger) return;
-    const projectId = trigger.dataset.openCase;
+  async function openCaseStudyById(projectId, triggerEl = null) {
     const project = portfolioData.projects.find((p) => p.id === projectId);
     if (!project || !caseDialog || !caseContent) return;
 
-    lastActiveTrigger = trigger;
+    if (typeof activeArmCleanup === 'function') {
+      activeArmCleanup();
+      activeArmCleanup = null;
+    }
+
+    lastActiveTrigger = triggerEl;
     audio.playWhoosh();
+
+    try {
+      history.replaceState(null, '', `#project-${encodeURIComponent(project.id)}`);
+    } catch (_) {}
+
+    const visualSection = project.previewImage
+      ? `<div class="case-visual-frame">
+          <img src="${safeUrl(project.previewImage)}" alt="${sanitizeText(project.previewAlt || project.title)}" class="case-visual-img" width="1280" height="800" />
+        </div>`
+      : '';
+
+    const armMountHtml =
+      project.id === 'robo-app'
+        ? `<section class="case-section">
+            <h4 class="case-heading">Interactive 6-DOF Kinematic Visualization</h4>
+            <div id="case-arm-sim-mount" class="arm-sim-mount">Loading interactive model...</div>
+          </section>`
+        : '';
 
     caseContent.innerHTML = `
       <div class="case-modal-header">
-        <span class="case-eyebrow">PROJECT ${escapeHtml(project.number)} · ${sanitizeText(project.category)}</span>
+        <div class="case-meta-badges">
+          <span class="case-eyebrow">PROJECT ${escapeHtml(project.number)} · ${sanitizeText(project.category)}</span>
+          <span class="case-status-pill">${sanitizeText(project.status || project.projectType)}</span>
+        </div>
         <h2 class="case-modal-title" id="case-dialog-title">${sanitizeText(project.title)}</h2>
         <p class="case-modal-tagline">${sanitizeText(project.tagline)}</p>
       </div>
 
+      ${visualSection}
+      ${project.livingGraphic && project.id !== 'robo-app' ? renderLivingGraphic(project, false) : ''}
+      ${armMountHtml}
+
       <div class="case-modal-grid">
         <div class="case-main-col">
           <section class="case-section">
-            <h4 class="case-heading">System Overview</h4>
+            <h4 class="case-heading">1. Introduction &amp; Context</h4>
             <p>${sanitizeText(project.summary)}</p>
           </section>
 
           <section class="case-section">
-            <h4 class="case-heading">Architecture & Flow</h4>
-            <pre class="case-code-block"><code>${sanitizeText(project.architecture)}</code></pre>
+            <h4 class="case-heading">2. Problem Statement</h4>
+            <p>${sanitizeText(project.problemStatement || project.summary)}</p>
           </section>
 
           <section class="case-section">
-            <h4 class="case-heading">Key Technical Highlights</h4>
+            <h4 class="case-heading">3. Solution</h4>
+            <p>${sanitizeText(project.solution || project.summary)}</p>
+          </section>
+
+          <section class="case-section">
+            <h4 class="case-heading">4. Technical Architecture</h4>
+            ${renderArchitectureDiagram(project)}
+          </section>
+
+          <section class="case-section">
+            <h4 class="case-heading">5. Key Implementation Details</h4>
             <ul class="case-highlights">
               ${project.highlights.map((h) => `<li>${sanitizeText(h)}</li>`).join('')}
             </ul>
           </section>
 
           <section class="case-section">
-            <h4 class="case-heading">Engineering Decisions & Trade-offs</h4>
-            <p>${sanitizeText(project.engineeringDecisions)}</p>
+            <h4 class="case-heading">6. Engineering Decisions &amp; Challenges</h4>
+            <p><strong>Decision:</strong> ${sanitizeText(project.engineeringDecisions)}</p>
+            <p><strong>Challenge:</strong> ${sanitizeText(project.challenges)}</p>
           </section>
 
           <section class="case-section">
-            <h4 class="case-heading">Challenges Overcome</h4>
-            <p>${sanitizeText(project.challenges)}</p>
-          </section>
-
-          <section class="case-section">
-            <h4 class="case-heading">What I Learned</h4>
-            <p>${sanitizeText(project.lessonsLearned)}</p>
+            <h4 class="case-heading">7. Verified Outcomes &amp; Lessons</h4>
+            <p>${sanitizeText(project.outcomes || project.lessonsLearned)}</p>
           </section>
         </div>
 
         <aside class="case-side-col">
+          <div class="side-box">
+            <h4 class="case-heading">Documented Contribution</h4>
+            <ul class="case-role-list">
+              ${(project.role || []).map((r) => `<li>${sanitizeText(r)}</li>`).join('')}
+            </ul>
+          </div>
+
           <div class="side-box">
             <h4 class="case-heading">Project DNA</h4>
             <dl class="dna-list">
@@ -1247,7 +1351,7 @@ function initDialogHandlers() {
           </div>
 
           <div class="side-box">
-            <h4 class="case-heading">Stack</h4>
+            <h4 class="case-heading">Technologies</h4>
             <div class="card-chips">
               ${project.technologies.map((t) => `<span class="tech-chip">${sanitizeText(t)}</span>`).join('')}
             </div>
@@ -1260,9 +1364,46 @@ function initDialogHandlers() {
         </aside>
       </div>`;
 
-    caseDialog.showModal();
+    if (!caseDialog.open) caseDialog.showModal();
     if (caseClose) caseClose.focus();
+
+    if (project.id === 'robo-app') {
+      const mount = $('#case-arm-sim-mount');
+      try {
+        const mod = await import('./roboticArm.js');
+        if (mount && caseDialog.open) {
+          activeArmCleanup = mod.mountRoboticArmSimulator(mount);
+        }
+      } catch {
+        if (mount) mount.textContent = 'Interactive 6-DOF visualization unavailable.';
+      }
+    }
+  }
+
+  // Open Case Study Modal
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-open-case]');
+    if (!trigger) return;
+    openCaseStudyById(trigger.dataset.openCase, trigger);
   });
+
+  // Shareable Case Study Fragment (#project-<id>) & Legacy #lab Redirect
+  const handleProjectHash = () => {
+    const hash = window.location.hash;
+    if (hash === '#lab') {
+      try {
+        history.replaceState(null, '', '#work');
+      } catch (_) {}
+      $('#work')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (hash.startsWith('#project-')) {
+      const id = decodeURIComponent(hash.replace('#project-', ''));
+      openCaseStudyById(id);
+    }
+  };
+  handleProjectHash();
+  window.addEventListener('hashchange', handleProjectHash);
 
   if (privacyOpen && privacyDialog) {
     privacyOpen.addEventListener('click', () => {
@@ -1288,57 +1429,159 @@ function initDialogHandlers() {
 }
 
 /* -------------------------------------------------------------
-   12. Command Palette (⌘K) & Prezi-Style Camera Navigation
+   12. Intelligent Command Palette (⌘K / Ctrl+K) (A12)
 ------------------------------------------------------------- */
 function initCommandPalette() {
   const dialog = $('#command-dialog');
   const input = $('#command-input');
   const list = $('#command-list');
   const triggerBtn = $('#cmd-k-btn');
-  const orbitTrigger = $('#hero-orbit-trigger');
 
   if (!dialog || !input || !list) return;
 
   const entries = [
-    { label: '01 · Professional Identity (About)', target: '#about', type: 'section' },
-    { label: '02 · Verified Milestones (Metrics)', target: '#metrics', type: 'section' },
-    { label: '03 · Selected Work (Priority Projects)', target: '#work', type: 'section' },
-    { label: '04 · Production Practice (Experience)', target: '#experience', type: 'section' },
-    { label: '05 · Periodic Table of Tech (Stack)', target: '#stack', type: 'section' },
-    { label: '06 · The Lab (Repositories)', target: '#lab', type: 'section' },
-    { label: '07 · Contact & Dispatch', target: '#contact', type: 'section' },
-    { label: 'SDE Resume (PDF)', target: '/assets/resume/Piyush_Sonawane_Software_Engineer_Intern.pdf', type: 'external' },
-    { label: 'Internship Experience Letter (MCMH HealthTech PDF)', target: '/assets/experience/MCMH_Internship_Experience_Letter.pdf', type: 'external' },
-    { label: 'Privacy Policy', target: 'action:privacy', type: 'action' },
-    { label: 'Terms & Conditions', target: 'action:terms', type: 'action' },
+    { group: 'Navigation', label: '01 · Professional Identity (About)', sub: 'Education, leadership & engineering identity', target: '#about', keywords: ['about', 'profile', 'education', 'entc'] },
+    { group: 'Navigation', label: '01 · Verified Milestones & Leadership', sub: 'Hackathons, SGPA, NBNSCOE roles', target: '#metrics', keywords: ['metrics', 'achievements', 'hackathon', 'sgpa', 'leadership'] },
+    { group: 'Navigation', label: '02 · Selected Work & Repositories', sub: '9 projects across SWE, AI/ML & Robotics', target: '#work', keywords: ['work', 'projects', 'lab', 'portfolio'] },
+    { group: 'Navigation', label: '03 · Production Practice (Experience)', sub: 'MCMH HealthTech Solutions (MyClinic)', target: '#experience', keywords: ['experience', 'internship', 'mcmh', 'myclinic'] },
+    { group: 'Navigation', label: '04 · Technical Skills Universe', sub: '30 verified skills & project evidence map', target: '#stack', keywords: ['stack', 'skills', 'technologies', 'matrix'] },
+    { group: 'Navigation', label: '05 · Contact & Dispatch', sub: 'Email, GitHub, LinkedIn & availability', target: '#contact', keywords: ['contact', 'email', 'hire'] },
+
     ...portfolioData.projects.map((p) => ({
-      label: `Project: ${cleanText(p.title)}`,
+      group: 'Projects',
+      label: p.title,
+      sub: `${p.domain || p.category} · ${p.status || ''}`,
       target: `case:${p.id}`,
-      type: 'project'
-    }))
+      keywords: [p.slug, p.category, ...(p.technologies || [])]
+    })),
+
+    ...(Array.isArray(portfolioData.skills) ? portfolioData.skills : []).map((s) => ({
+      group: 'Technologies',
+      label: s.name,
+      sub: `${s.cat.replace('_', ' ')} · ${s.evidenceType || 'Verified'}`,
+      target: `skill:${s.id}`,
+      keywords: [s.sym, ...(s.aliases || []), s.cat]
+    })),
+
+    { group: 'Documents', label: 'SDE Resume (PDF)', sub: 'Software Engineer Intern Resume', target: portfolioData.profile.resume, keywords: ['resume', 'cv', 'pdf'] },
+    { group: 'Documents', label: 'Internship Experience Letter (PDF)', sub: 'MCMH HealthTech Solutions · Oct 2026', target: portfolioData.profile.experienceLetter, keywords: ['letter', 'certificate', 'mcmh', 'pdf'] },
+    { group: 'Documents', label: 'Core Engineering Portfolio', sub: 'piyush-core.vercel.app (Embedded & Robotics)', target: portfolioData.profile.social.corePortfolio, keywords: ['core', 'embedded', 'iot', 'robotics', 'vercel'] },
+    { group: 'Documents', label: 'Privacy Policy', sub: 'Site privacy & offline storage', target: 'action:privacy', keywords: ['privacy', 'legal'] },
+    { group: 'Documents', label: 'Terms & Conditions', sub: 'Usage terms', target: 'action:terms', keywords: ['terms', 'legal'] }
   ];
+
+  let activeIndex = 0;
+  let currentMatches = [];
+  let openerBeforePalette = null;
+
+  function scoreEntry(entry, q) {
+    if (!q) return 1;
+    const title = entry.label.toLowerCase();
+    const kws = (entry.keywords || []).map((k) => String(k).toLowerCase());
+    if (title === q) return 5;
+    if (title.startsWith(q)) return 4;
+    if (kws.includes(q)) return 3;
+    if (title.includes(q) || kws.some((k) => k.startsWith(q) || k.includes(q))) return 2;
+    if (entry.sub.toLowerCase().includes(q)) return 1;
+    return 0;
+  }
+
+  function updateHighlight() {
+    const items = $$('.command-item-btn', list);
+    items.forEach((btn, idx) => {
+      const active = idx === activeIndex;
+      btn.classList.toggle('is-highlighted', active);
+      btn.setAttribute('aria-selected', String(active));
+      if (active) {
+        btn.scrollIntoView({ block: 'nearest' });
+        input.setAttribute('aria-activedescendant', btn.id);
+      }
+    });
+  }
+
+  function activateTarget(target) {
+    dialog.close();
+    if (!target) return;
+
+    if (target.startsWith('#')) {
+      triggerSpatialFlight(target);
+    } else if (target.startsWith('case:')) {
+      const projId = target.replace('case:', '');
+      const opener = $(`[data-open-case="${projId}"]`);
+      if (opener) opener.click();
+    } else if (target.startsWith('skill:')) {
+      const skillId = target.replace('skill:', '');
+      const stackEl = $('#stack');
+      if (stackEl) stackEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      if (typeof window.__selectSkillById === 'function') {
+        window.__selectSkillById(skillId);
+      }
+      setTimeout(() => {
+        const tile = $(`#periodic-tech-grid [data-skill-id="${skillId}"]`);
+        if (tile) tile.focus({ preventScroll: true });
+      }, 250);
+    } else if (target === 'action:privacy') {
+      $('#privacy-dialog')?.showModal();
+    } else if (target === 'action:terms') {
+      $('#terms-dialog')?.showModal();
+    } else {
+      window.open(target, '_blank', 'noopener,noreferrer');
+    }
+  }
 
   function renderMatches(query = '') {
     const q = query.trim().toLowerCase();
-    const matched = entries.filter((e) => e.label.toLowerCase().includes(q));
+    const scored = entries
+      .map((e) => ({ entry: e, score: scoreEntry(e, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, q ? 18 : 12);
 
-    if (matched.length === 0) {
-      list.innerHTML = `<div class="cmd-no-match" style="padding: 24px 16px; text-align: center; color: #64748b; font-size: 0.9rem;">No destinations found matching "<strong>${escapeHtml(query)}</strong>". Try "OneMeal", "Resume", or a section name.</div>`;
+    currentMatches = scored.map((x) => x.entry);
+    activeIndex = 0;
+
+    if (currentMatches.length === 0) {
+      input.removeAttribute('aria-activedescendant');
+      list.innerHTML = `<div class="cmd-no-match">No destinations found matching "<strong>${escapeHtml(query)}</strong>". Try "TensorFlow", "ESP32", "OneMeal", or "Resume".</div>`;
       return;
     }
 
-    list.innerHTML = matched
-      .map(
-        (m) => `
-      <button type="button" class="command-item-btn" data-target="${m.target}">
-        <span class="cmd-item-label">${m.label}</span>
-        <span class="cmd-item-arrow">↵</span>
-      </button>`
-      )
-      .join('');
+    const baseGroups = ['Navigation', 'Projects', 'Technologies', 'Documents'];
+    const groupOrder = q
+      ? [...baseGroups].sort((gA, gB) => {
+          const maxA = Math.max(0, ...scored.filter((s) => s.entry.group === gA).map((s) => s.score));
+          const maxB = Math.max(0, ...scored.filter((s) => s.entry.group === gB).map((s) => s.score));
+          return maxB - maxA;
+        })
+      : baseGroups;
+
+    let flatIdx = 0;
+    const html = [];
+
+    groupOrder.forEach((grp) => {
+      const groupItems = currentMatches.filter((m) => m.group === grp);
+      if (!groupItems.length) return;
+      html.push(`<div class="command-group-label">${sanitizeText(grp)}</div>`);
+      groupItems.forEach((m) => {
+        const idx = flatIdx++;
+        html.push(`
+          <button type="button" id="cmd-opt-${idx}" class="command-item-btn ${idx === 0 ? 'is-highlighted' : ''}" role="option" aria-selected="${idx === 0 ? 'true' : 'false'}" data-target="${escapeHtml(m.target)}" data-cmd-idx="${idx}">
+            <span class="cmd-item-text">
+              <span class="cmd-item-label">${sanitizeText(m.label)}</span>
+              <span class="cmd-item-sub">${sanitizeText(m.sub)}</span>
+            </span>
+            <span class="cmd-item-arrow" aria-hidden="true">↵</span>
+          </button>`);
+      });
+    });
+
+    list.innerHTML = html.join('');
+    if (flatIdx > 0) input.setAttribute('aria-activedescendant', 'cmd-opt-0');
+    else input.removeAttribute('aria-activedescendant');
   }
 
   function openPalette() {
+    openerBeforePalette = document.activeElement;
     audio.playWhoosh();
     input.value = '';
     renderMatches('');
@@ -1347,16 +1590,25 @@ function initCommandPalette() {
   }
 
   if (triggerBtn) triggerBtn.addEventListener('click', openPalette);
-  if (orbitTrigger) orbitTrigger.addEventListener('click', openPalette);
+
+  dialog.addEventListener('close', () => {
+    if (openerBeforePalette && typeof openerBeforePalette.focus === 'function') {
+      openerBeforePalette.focus();
+      openerBeforePalette = null;
+    }
+  });
 
   document.addEventListener('keydown', (e) => {
+    const isEditable =
+      document.activeElement &&
+      document.activeElement !== input &&
+      (document.activeElement.matches('input, textarea, select') || document.activeElement.isContentEditable);
+
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (isEditable) return;
       e.preventDefault();
-      if (dialog.open) {
-        dialog.close();
-      } else {
-        openPalette();
-      }
+      if (dialog.open) dialog.close();
+      else openPalette();
     }
   });
 
@@ -1365,54 +1617,38 @@ function initCommandPalette() {
     renderMatches(input.value);
   });
 
+  dialog.addEventListener('keydown', (e) => {
+    const items = $$('.command-item-btn', list);
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % items.length;
+      updateHighlight();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+      updateHighlight();
+    } else if (e.key === 'Enter' && document.activeElement === input) {
+      e.preventDefault();
+      const chosen = items[activeIndex];
+      if (chosen) activateTarget(chosen.dataset.target);
+    }
+  });
+
   list.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-target]');
     if (!btn) return;
-    const target = btn.dataset.target;
-    dialog.close();
-
-    if (target.startsWith('#')) {
-      triggerSpatialFlight(target);
-    } else if (target === 'action:audio') {
-      audio.toggleSound();
-    } else if (target.startsWith('case:')) {
-      const projId = target.replace('case:', '');
-      const opener = $(`[data-open-case="${projId}"]`);
-      if (opener) opener.click();
-    } else if (target === 'action:privacy') {
-      $('#privacy-dialog')?.showModal();
-    } else if (target === 'action:terms') {
-      $('#terms-dialog')?.showModal();
-    } else {
-      window.open(target, '_blank', 'noopener,noreferrer');
-    }
+    activateTarget(btn.dataset.target);
   });
 }
 
-// Prezi-style spatial camera flight effect between sections
 function triggerSpatialFlight(targetSelector) {
   const el = $(targetSelector);
-  const stage = $('.stage');
   if (!el) return;
-
   audio.playWhoosh();
   audio.triggerHaptic(15);
-
-  if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    stage.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
-    stage.style.transform = 'scale(0.985) translate3d(0, -4px, 0)';
-
-    el.scrollIntoView({ behavior: 'smooth' });
-
-    setTimeout(() => {
-      stage.style.transform = 'none';
-      setTimeout(() => {
-        stage.style.transition = '';
-      }, 450);
-    }, 450);
-  } else {
-    el.scrollIntoView({ behavior: 'smooth' });
-  }
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
 /* -------------------------------------------------------------
@@ -1454,7 +1690,7 @@ function initPwaInstall() {
 ------------------------------------------------------------- */
 function initNavigationHighlighting() {
   const sections = $$('[data-section]');
-  const navLinks = $$('.section-nav .nav-link, .mobile-nav a');
+  const navLinks = $$('.site-header .nav-link:not(.nav-resume), .mobile-nav a');
 
   // Intercept section nav clicks for spatial flight
   navLinks.forEach((link) => {
@@ -1487,9 +1723,13 @@ function initNavigationHighlighting() {
 
   sections.forEach((s) => observer.observe(s));
 
-  // Handle browser back/forward (NAV-007)
+  // Handle browser back/forward (NAV-007) & legacy #lab
   window.addEventListener('popstate', () => {
     const hash = window.location.hash;
+    if (hash === '#lab') {
+      triggerSpatialFlight('#work');
+      return;
+    }
     if (hash && $(hash)) {
       triggerSpatialFlight(hash);
     }
@@ -1527,18 +1767,6 @@ function initOfflineBanner() {
 
 function initServiceWorker() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      const lastReload = safeStorage.get('sw_last_reload', '0');
-      const now = Date.now();
-      if (now - parseInt(lastReload, 10) > 15000) {
-        safeStorage.set('sw_last_reload', String(now));
-        window.location.reload();
-      }
-    });
-
     navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => {

@@ -1,19 +1,21 @@
 {
   "profile": {
     "name": "Piyush Sonawane",
-    "role": "Software Engineer",
-    "microLabel": "Full-Stack · Backend · AI Integration",
+    "role": "Software & AI Systems Engineer",
+    "microLabel": "Software Engineering · AI/ML · Robotics & IoT · Product",
     "location": "Pune, Maharashtra, India",
     "email": "piyushsonawane214@gmail.com",
-    "phone": "+91 7030883504",
-    "headline": "Engineering scalable full-stack applications, reliable backend systems, and applied AI.",
-    "subheadline": "Specializing in React, TypeScript, Node.js, REST APIs, Supabase, PostgreSQL, and Python AI model pipelines.",
-    "bio": "Final year Electronics and Telecommunication Engineering student with verified Software Development Engineer internship experience and hands-on full-stack development across frontend, backend, databases, APIs, testing, debugging, and deployment. Experienced in React, TypeScript, Node.js, Python, PostgreSQL, MongoDB, Docker, Git, and Supabase. Strong in end-to-end web architectures, REST API design, JWT authentication, database persistence, and AI model integration.",
+    "availability": "Available for Software Engineering, AI/ML, Robotics Software, and Technical Product Engineering Internships",
+    "headline": "Building full-stack web systems, applied AI pipelines, and connected hardware software.",
+    "subheadline": "Final-year Electronics & Telecommunication Engineering student with Software Product Engineering internship experience at MCMH HealthTech Solutions (MyClinic).",
+    "bio": "Final-year B.E. Electronics and Telecommunication Engineering student (2023–2027) with verified Software Product Engineering internship experience at MCMH HealthTech Solutions (MyClinic). Experienced across React, TypeScript, Next.js, Node.js, Python, TensorFlow, PostgreSQL, Supabase, Firebase, Docker, and embedded/IoT interfaces (ESP32, Flutter, Arduino C++). Seeking Software Engineering, AI/ML, Robotics Software, and Technical Product Engineering internships.",
     "social": {
       "github": "https://github.com/Piyush4521",
-      "linkedin": "https://www.linkedin.com/in/piyushsonawane2145/"
+      "linkedin": "https://www.linkedin.com/in/piyushsonawane2145/",
+      "corePortfolio": "https://piyush-core.vercel.app/"
     },
     "resume": "/assets/resume/Piyush_Sonawane_Software_Engineer_Intern.pdf",
+    "experienceLetter": "/assets/experience/MCMH_Internship_Experience_Letter.pdf",
     "copyright": "© 2026 Piyush Sonawane"
   },
   "projects": [
@@ -21,197 +23,148 @@
       "id": "techorbit",
       "slug": "kh147-techorbit",
       "number": "01",
-      "title": "KH147-TechOrbit (Chord)",
-      "tagline": "Collaborative AI Disaster Response & Crisis Telemetry Platform",
-      "category": "AI Systems · Real-Time Coordination",
+      "featured": true,
+      "filterCategories": ["swe", "ai-ml", "product"],
+      "title": "CHORD — KH147-TechOrbit",
+      "tagline": "Collaborative Human–AI Operations for Rescue & Disaster-Response",
+      "category": "AI Systems · Collaborative Project",
+      "domain": "AI/ML · Software Engineering · Technical Product",
+      "projectType": "Collaborative Hackathon Project · Live Deployment",
+      "status": "Live Deployment",
       "priority": 1,
-      "summary": "A collaborative human-AI crisis response platform engineered to coordinate multi-agency relief teams, emergency dispatch requests, automated situation synthesis, and geospatial crisis mapping during regional disasters.",
+      "previewImage": "/assets/projects/chord-preview.webp",
+      "previewAlt": "CHORD disaster response web application showing crisis response interface and SOS dispatch controls",
+      "livingGraphic": "chord-map",
+      "problemStatement": "Regional disaster response often fragments across survivors, field volunteers/NGOs, and district command centres, delaying triage and resource routing.",
+      "solution": "Built a unified, multi-tier emergency coordination web platform connecting Citizens/Survivors, Volunteers/NGOs, and DDMA Command Centres with geospatial mapping and AI-assisted triage.",
+      "summary": "An agentic emergency-management and disaster-relief platform engineered for hyper-local multi-tier coordination across Citizens/Survivors, Volunteers/NGOs, and District Disaster Management Authorities (DDMA) / Government Command Centres.",
       "technologies": [
+        "TypeScript",
         "React.js",
         "Vite",
         "Tailwind CSS",
         "Leaflet",
         "REST APIs",
-        "Real-Time Telemetry",
-        "AI Decision Pipeline"
+        "AI Triage Pipeline"
       ],
       "github": "https://github.com/Piyush4521/KH147-TechOrbit",
       "demo": "https://chord-neon.vercel.app/",
       "role": [
         "System Architecture",
-        "Real-Time Incident Stream",
-        "Geospatial Coordination Grid",
-        "AI Prompt Synthesis"
+        "Multi-Tier Dispatch Interface",
+        "Geospatial Coordination Map",
+        "AI Incident Triage Workflow"
       ],
       "dna": {
-        "Frontend": "React + Vite + Modern CSS",
+        "Type": "Collaborative Hackathon Project",
+        "Frontend": "TypeScript + React + Vite + Tailwind CSS",
         "Mapping": "Interactive Leaflet Geospatial Grid",
-        "Dispatch Engine": "Real-time Telemetry & Priority Queue",
-        "Intelligence": "AI Incident Synthesis & Resource Matching",
-        "Deployment": "Vercel Edge Network"
+        "Workflow": "Citizen SOS → Volunteer Dispatch → DDMA Command",
+        "Deployment": "Vercel (chord-neon.vercel.app)"
       },
-      "architecture": "Incident Feed & Geolocation → Edge Stream Processing → AI Priority Classifier → Multi-Agency Dispatch Dashboard",
+      "architecture": "Citizen/Responder Feed & Geolocation → Triage & Priority Classification → Multi-Tier Leaflet Dispatch Map → Command Centre",
+      "architectureNodes": [
+        { "label": "Citizen SOS", "sub": "React + Voice/UI" },
+        { "label": "Triage Pipeline", "sub": "AI Classification" },
+        { "label": "Leaflet GIS", "sub": "Geospatial Grid" },
+        { "label": "DDMA Command", "sub": "Multi-Tier Dispatch" }
+      ],
       "highlights": [
-        "Constructed a high-concurrency disaster coordination platform linking local relief volunteers and centralized emergency squads.",
-        "Engineered real-time interactive coordinate tracking with Leaflet and open tile routing.",
-        "Integrated AI decision pipelines to classify urgent medical triage vs. supplies dispatch requests with optimized sub-120ms dispatch latency.",
-        "Deployed with rapid sub-second edge response on Vercel Edge infrastructure."
+        "Designed a multi-tier crisis coordination interface connecting survivors, field volunteers/NGOs, and DDMA command centres.",
+        "Built interactive geospatial incident mapping using Leaflet for regional disaster coordination.",
+        "Integrated AI-assisted incident synthesis to categorize urgent medical triage and supply dispatch requests.",
+        "Deployed live on Vercel for accessible browser-based testing."
       ],
-      "engineeringDecisions": "Architected as a local-resilient web client that operates smoothly over low-bandwidth cellular links encountered in disaster zones.",
-      "challenges": "Handling erratic GPS pings from field units. Implemented spatial deduplication and client-side dead reckoning.",
-      "lessonsLearned": "Mission-critical applications require instant visual clarity, unambiguous action buttons, and zero extraneous dependencies."
-    },
-    {
-      "id": "oneops",
-      "slug": "oneops-prototype",
-      "number": "02",
-      "title": "OneOps",
-      "tagline": "AI Incident Commander for Distributed Infrastructure & Edge Devices",
-      "category": "Systems Engineering · Developer Tooling",
-      "priority": 2,
-      "summary": "An automated incident response commander that monitors real hardware device telemetry, inspects repository codebases, synthesizes root-cause diagnoses, and generates sandboxed remediation pull requests.",
-      "technologies": [
-        "JavaScript",
-        "Node.js",
-        "REST APIs",
-        "GitHub API",
-        "Git",
-        "Docker",
-        "Linux Shell"
-      ],
-      "github": "https://github.com/Piyush4521/oneops_prototype",
-      "demo": "https://oneops.netlify.app/",
-      "role": [
-        "Lead Systems Engineer",
-        "Node.js Telemetry Pipeline",
-        "GitHub Automation",
-        "Docker Sandbox Engine"
-      ],
-      "dna": {
-        "Runtime": "Node.js (ES Modules)",
-        "API Integration": "GitHub REST & Octokit API",
-        "Telemetry": "System Metrics & Log Parser",
-        "Execution Sandbox": "Docker Isolated Containers",
-        "VCS Automation": "Git Headless Automation"
-      },
-      "architecture": "Device Telemetry Ingest → Diagnostic Rule Synthesizer → GitHub Tree Inspection → Docker Patch Sandbox → Automated Verification Run",
-      "highlights": [
-        "Ingested hardware sensor metrics, crash dumps, and daemon logs from live Linux edge devices.",
-        "Automated deep code inspection against corresponding GitHub repositories using commit trees and blame history.",
-        "Synthesized reproducible fix patches and validated them within ephemeral Docker test containers.",
-        "Maintained an operational incident memory database to prevent recurring architectural regressions."
-      ],
-      "engineeringDecisions": "Enforced strict read-only execution modes and explicit user verification before dispatching write actions to production source trees.",
-      "challenges": "Rate limiting on GitHub API during rapid repository tree scans. Implemented client-side caching with ETag validation and exponential backoff.",
-      "lessonsLearned": "Reliable developer tooling prioritizes reproducibility, explicit git logs, and defensive fail-closed architecture over magical automation."
+      "engineeringDecisions": "Structured the client interface around clear role separation (Citizen, Responder, Command) so critical actions remain unambiguous under stress.",
+      "challenges": "Coordinating multiple user roles and real-time map markers without cluttering the viewport; addressed with role-scoped views and focused status indicators.",
+      "lessonsLearned": "Crisis-response interfaces benefit from strict visual hierarchy, minimal navigation depth, and clear status feedback.",
+      "outcomes": "Delivered a live, multi-role disaster-response prototype deployed at chord-neon.vercel.app."
     },
     {
       "id": "onemeal",
       "slug": "onemeal",
-      "number": "03",
+      "number": "02",
+      "featured": true,
+      "filterCategories": ["swe", "ai-ml", "product"],
       "title": "OneMeal",
-      "tagline": "AI-Powered Food Donation & Logistics Platform",
+      "tagline": "AI-Powered Food Donation, Freshness Assessment & Logistics Platform",
       "category": "Full-Stack System · AI Integration",
-      "priority": 3,
-      "summary": "A full-stack React and TypeScript platform connecting food donors, NGOs, and community receivers through donation workflows, automated Gemini AI food freshness inspection, and geolocation routing.",
+      "domain": "Software Engineering · AI/ML · Technical Product",
+      "projectType": "Personal Full-Stack Project · Live Deployment",
+      "status": "Live Deployment",
+      "priority": 2,
+      "previewImage": "/assets/projects/onemeal-preview.webp",
+      "previewAlt": "OneMeal AI food donation and distribution platform homepage with donation workflow and impact tracker",
+      "livingGraphic": "onemeal-flow",
+      "problemStatement": "Surplus food from events and institutions is frequently wasted due to unverified food condition, language barriers, and uncoordinated pickup logistics.",
+      "solution": "Created a full-stack React and TypeScript platform pairing Firebase Auth/Firestore with Google Gemini AI food inspection, Google Translate localization, and OpenStreetMap routing.",
+      "summary": "A full-stack React and TypeScript platform connecting food donors, NGOs, and receivers through authenticated donation workflows, Gemini AI food quantity/quality estimation, multilingual translation, and OpenStreetMap geolocation routing.",
       "technologies": [
         "React.js",
         "TypeScript",
         "Vite",
         "Firebase Auth",
-        "Firestore",
+        "Cloud Firestore",
         "Gemini API",
         "React Leaflet",
-        "OpenStreetMap",
         "Tailwind CSS"
       ],
       "github": "https://github.com/Piyush4521/OneMeal",
       "demo": "https://onemeal-43e9a.web.app/",
       "role": [
-        "System Architecture",
-        "Frontend Engineering",
-        "Firebase Integration",
-        "Gemini AI Pipeline",
-        "Geolocation Services"
-      ],
-      "dna": {
-        "Frontend": "React 18 + TypeScript + Vite",
-        "Styling": "Tailwind CSS",
-        "State & Data": "Cloud Firestore Real-time Listeners",
-        "Authentication": "Firebase Auth (JWT / OAuth)",
-        "AI Assessment": "Google Gemini Vision API",
-        "Mapping": "React Leaflet + OpenStreetMap Tile Engine",
-        "Localization": "Google Cloud Translation API"
-      },
-      "architecture": "React Client → Firebase Auth Session → Firestore Real-time Stream → Gemini Vision Inspection API → Leaflet Map Routing",
-      "highlights": [
-        "Implemented secure multi-tier authentication for donors, relief organizations, and volunteer drivers.",
-        "Integrated Gemini Vision API for automatic classification and freshness validation of food photographs before dispatch.",
-        "Engineered live donation tracking and pickup radius discovery using Leaflet and OpenStreetMap.",
-        "Integrated multi-lingual translation streams for diverse community volunteer access."
-      ],
-      "engineeringDecisions": "Chose Firestore for optimistic updates and native offline persistence. Selected Gemini Vision API to prevent subjective donor claims and streamline food quality grading prior to volunteer physical arrival.",
-      "challenges": "Handling intermittent mobile connectivity during field delivery drop-offs. Solved using client-side caching, local coordinate queuing, and idempotent background sync.",
-      "lessonsLearned": "Designed robust error boundaries around third-party image inference APIs and avoided blocking submission UX while vision analysis completes."
-    },
-    {
-      "id": "onetravel",
-      "slug": "onetravel",
-      "number": "04",
-      "title": "OneTravel",
-      "tagline": "Multi-Stop Geographic Itinerary & Path Optimization Platform",
-      "category": "Geographic Systems · Travel Tech",
-      "priority": 4,
-      "summary": "A high-performance travel planning engine with multi-stop geographic path calculation, live weather forecasting feeds, and budgetary constraints tailored for multi-city transit.",
-      "technologies": [
-        "React.js",
-        "TypeScript",
-        "Leaflet",
-        "OpenWeather API",
-        "Geocoding",
-        "Vite",
-        "Modern CSS"
-      ],
-      "github": "https://github.com/Piyush4521/OneTravel",
-      "demo": null,
-      "role": [
         "Full-Stack Architecture",
-        "Geographic Route Computation",
-        "Weather API Ingestion",
-        "State Management"
+        "React + TypeScript Frontend",
+        "Firebase Auth & Firestore Integration",
+        "Gemini AI & Translation API Pipeline"
       ],
       "dna": {
-        "Frontend": "React 18 + TypeScript",
-        "Mapping": "Leaflet Vector Routing Engine",
-        "Weather Feed": "OpenWeather REST API",
-        "Optimization": "Multi-Stop Traveling Salesperson Heuristic",
-        "Bundling": "Vite Production Pipeline"
+        "Type": "Personal Full-Stack Project",
+        "Frontend": "React + TypeScript + Vite + Tailwind CSS",
+        "Backend / Auth": "Firebase Auth + Cloud Firestore",
+        "AI & Localization": "Google Gemini API + Google Translate API",
+        "Deployment": "Firebase Hosting (onemeal-43e9a.web.app)"
       },
-      "architecture": "User Route Parameters → Leaflet Geocoding → Spatial Path Optimization → OpenWeather Ingestion → Interactive Schedule Matrix",
-      "highlights": [
-        "Designed deterministic route scheduling factoring in real-world transit time and weather conditions.",
-        "Integrated OpenWeather API to provide proactive inclement weather advisories along transit corridors.",
-        "Implemented offline itinerary caching via IndexedDB for travelers with limited network access.",
-        "Engineered responsive touch-optimized waypoint reordering with drag-and-drop mechanics."
+      "architecture": "React Client → Firebase Auth → Cloud Firestore Records → Gemini AI Image Analysis & Translate API → React Leaflet Map",
+      "architectureNodes": [
+        { "label": "React + TS UI", "sub": "Donor / NGO" },
+        { "label": "Firebase Auth", "sub": "Firestore Sync" },
+        { "label": "Gemini Vision", "sub": "Quality & Quantity" },
+        { "label": "Leaflet OSM", "sub": "Pickup Routing" }
       ],
-      "engineeringDecisions": "Decoupled route computation from DOM rendering to maintain consistent 60 FPS interaction while manipulating complex geographic polylines.",
-      "challenges": "Polyline rendering bottlenecks on mobile viewports. Addressed by downsampling coordinate points with Douglas-Peucker simplification.",
-      "lessonsLearned": "Geographic interfaces benefit immensely from immediate visual feedback and clear milestone markers."
+      "highlights": [
+        "Built role-based workflows connecting food donors, NGOs, and receivers with Firebase Authentication and Firestore synchronization.",
+        "Integrated Google Gemini API to analyze food photographs for quality and quantity estimation prior to dispatch.",
+        "Added Google Translate API for multilingual accessibility and React Leaflet with OpenStreetMap for location-based pickup discovery.",
+        "Deployed live on Firebase Hosting."
+      ],
+      "engineeringDecisions": "Used Cloud Firestore for real-time donation state synchronization and kept Gemini image inference decoupled from core form persistence so transient AI errors do not block submissions.",
+      "challenges": "Handling variable image inputs and asynchronous AI inference cleanly in the UI; mitigated with explicit loading states and fallback validation.",
+      "lessonsLearned": "Real-world logistics apps need resilient error boundaries around external AI APIs and clear status transitions for every handoff.",
+      "outcomes": "Live full-stack deployment on Firebase Hosting (onemeal-43e9a.web.app) integrating Auth, Firestore, Gemini AI, and OSM routing."
     },
     {
       "id": "ai-stroke",
       "slug": "ai-stroke-detection",
-      "number": "05",
+      "number": "03",
+      "featured": true,
+      "filterCategories": ["swe", "ai-ml"],
       "title": "AI Stroke Detection System",
-      "tagline": "Medical Imaging & Automated Diagnostic Slice Visualizer",
-      "category": "Computer Vision · Healthcare Engineering",
-      "priority": 5,
-      "summary": "An end-to-end medical imaging platform for authenticated CT scan uploads, automated stroke subtype classification (ischemic vs. hemorrhagic), lesion mask generation, and interactive clinical slice visualization.",
+      "tagline": "Deep Learning Brain CT Classification & Lesion Segmentation Platform",
+      "category": "Computer Vision · Full-Stack AI",
+      "domain": "AI/ML · Software Engineering",
+      "projectType": "Academic / Personal Full-Stack AI Project",
+      "status": "Completed Repository",
+      "priority": 3,
+      "previewImage": null,
+      "previewAlt": "Illustrative deep learning brain CT classification and lesion segmentation pipeline diagram",
+      "livingGraphic": "ct-pipeline",
+      "problemStatement": "Rapidly screening brain CT scans for stroke indicators and visualizing suspected lesion regions requires connecting deep learning inference with an authenticated web review workflow.",
+      "solution": "Engineered a decoupled full-stack AI platform combining a React dashboard, Express.js + JWT API gateway, MongoDB persistence, and a containerized Python/TensorFlow inference pipeline.",
+      "summary": "An end-to-end medical imaging web application for authenticated brain CT scan uploads, deep-learning stroke detection, affected lesion mask segmentation, and dashboard visualization (academic research prototype, not clinically validated).",
       "technologies": [
         "React.js",
         "Node.js",
         "Express.js",
-        "REST APIs",
         "MongoDB",
         "Python",
         "TensorFlow",
@@ -222,347 +175,391 @@
       "demo": null,
       "role": [
         "Full-Stack Architecture",
-        "Backend API Gateway",
-        "DICOM/CT Ingestion Stream",
-        "Python Model Bridge",
-        "Clinical Visualization"
+        "Express.js REST API & JWT Auth",
+        "MongoDB Persistence",
+        "Python / TensorFlow Model Bridge"
       ],
       "dna": {
-        "Frontend": "React.js + Canvas Visualizer",
-        "API Gateway": "Node.js + Express.js",
-        "Database": "MongoDB (Patient Records & Audit Ledger)",
-        "Inference Engine": "TensorFlow + OpenCV in Python",
-        "Containerization": "Docker Containers",
-        "Auth": "JWT Role-Based Access Control"
+        "Type": "Academic / Personal Full-Stack AI Project",
+        "Frontend": "React.js Dashboard",
+        "API Gateway": "Node.js + Express.js + JWT",
+        "Database": "MongoDB",
+        "ML Runtime": "Python + TensorFlow + Docker"
       },
-      "architecture": "React Dashboard → Express API Gateway (JWT) → Multer Stream Buffer → Containerized Python/TensorFlow Engine → Lesion Mask & Heatmap Output → MongoDB Audit Log",
-      "highlights": [
-        "Architected an authenticated clinical dashboard for hospital radiology technicians and on-call neurologists.",
-        "Built resilient chunked streaming for high-resolution medical CT scan image sets.",
-        "Orchestrated a decoupled Python inference microservice executing TensorFlow convolution models for lesion segmentation.",
-        "Engineered an interactive web-based slice visualizer with dynamic opacity controls for predicted lesion masks."
+      "architecture": "React Dashboard → Express API (JWT + Upload) → Python TensorFlow Inference → Lesion Mask & Classification → MongoDB",
+      "architectureNodes": [
+        { "label": "React UI", "sub": "Authenticated Upload" },
+        { "label": "Express + JWT", "sub": "REST API Gateway" },
+        { "label": "Python + TF", "sub": "CNN & Segmentation" },
+        { "label": "MongoDB", "sub": "Scan & Mask Store" }
       ],
-      "engineeringDecisions": "Separated the Node.js API gateway from the heavy Python inference runtime via Docker to prevent CPU-intensive CV computations from degrading HTTP gateway throughput.",
-      "challenges": "Synchronous model inference initially caused gateway timeouts on multi-slice scans. Restructured the bridge into an asynchronous job queue with event status polling.",
-      "lessonsLearned": "Medical software requires rigorous audit logs, reproducible preprocessing pipelines, and deterministic DICOM windowing thresholds."
+      "highlights": [
+        "Built authenticated React and Express.js workflows supporting CT scan uploads, JWT authorization, and MongoDB persistence.",
+        "Integrated a Python and TensorFlow pipeline for automated stroke classification and lesion region segmentation.",
+        "Connected model inference outputs back to the web dashboard for interactive scan and mask inspection.",
+        "Containerized components with Docker for reproducible local execution."
+      ],
+      "engineeringDecisions": "Isolated Python TensorFlow inference from the Node.js/Express API layer so heavy image-processing workloads do not block API request handling.",
+      "challenges": "Coordinating multipart CT image uploads between Express, MongoDB records, and Python inference; resolved with structured file handoff and status tracking.",
+      "lessonsLearned": "Decoupling web APIs from ML runtimes simplifies debugging, dependency management, and containerization.",
+      "outcomes": "Completed full-stack + Dockerized TensorFlow research prototype demonstrating end-to-end CT classification and lesion mask visualization."
     },
     {
       "id": "robo-app",
       "slug": "robo-app",
-      "number": "06",
-      "title": "Robo App",
-      "tagline": "Robotics Telemetry Controller & Hardware Interface",
-      "category": "Embedded Systems · Hardware Telemetry",
-      "priority": 6,
-      "summary": "A real-time telemetry visualization dashboard and communication controller for embedded robotics platforms, providing serial bus communication and low-latency motor control feedback.",
+      "number": "04",
+      "featured": true,
+      "filterCategories": ["robotics-iot", "swe", "product"],
+      "title": "6-DOF Robotic Arm Controller & Firmware",
+      "tagline": "Flutter 3D Kinematic Controller & Arduino PCA9685 Firmware",
+      "category": "Robotics · Embedded Firmware",
+      "domain": "Robotics Software · Core Engineering",
+      "projectType": "Personal Hardware + Software Project",
+      "status": "Completed Repository",
+      "priority": 4,
+      "previewImage": "/assets/projects/robo-arm-preview.webp",
+      "previewAlt": "6-DOF Robotic Arm reference render from the Robo_App repository",
+      "livingGraphic": "robot-arm",
+      "problemStatement": "Coordinating 6 servo joints smoothly on a robotic arm requires offloading PWM timing from the microcontroller CPU and providing an intuitive mobile kinematic interface.",
+      "solution": "Built a Flutter Android controller app with real-time 3D kinematic visualization paired with Arduino C++ firmware driving 6 servos through a PCA9685 16-channel 12-bit PWM driver over HC-05 Bluetooth.",
+      "summary": "An end-to-end control suite for a 6-Degree-of-Freedom (6-DOF) robotic arm combining a Flutter Android controller app with real-time 3D kinematic visualization and Arduino C++ firmware driving 6 servos via a PCA9685 12-bit PWM driver over Bluetooth (HC-05).",
       "technologies": [
-        "JavaScript",
-        "Web Serial API",
-        "WebSockets",
-        "HTML5 Canvas",
-        "Node.js",
-        "C++ Embedded"
+        "Flutter",
+        "Dart",
+        "Arduino C++",
+        "PCA9685 PWM",
+        "Bluetooth HC-05",
+        "Embedded Firmware"
       ],
       "github": "https://github.com/Piyush4521/Robo_App",
       "demo": null,
       "role": [
-        "Hardware Interface Design",
-        "Serial Communication Protocol",
-        "Real-Time Telemetry Dashboard",
-        "Embedded Controller Integration"
+        "Robotics Software & Firmware Architecture",
+        "Flutter Controller App (robot_arm_app/)",
+        "Arduino Servo Control Firmware (firmware/)",
+        "Serial/Bluetooth Protocol Design"
       ],
       "dna": {
-        "Frontend": "HTML5 Canvas + Web Serial API",
-        "Communication": "Bidirectional Serial Protocol & WebSockets",
-        "Telemetry Parser": "Binary Packet Framer in JavaScript",
-        "Backend": "Node.js Hardware Bridge",
-        "Firmware": "C++ Microcontroller Runtime"
+        "Type": "Personal Robotics & Embedded Project",
+        "Mobile Controller": "Flutter / Dart (robot_arm_app/)",
+        "Firmware": "Arduino C++ (firmware/)",
+        "Actuation": "6-DOF Servos via PCA9685 16-Channel PWM",
+        "Transport": "Bluetooth Classic (HC-05)"
       },
-      "architecture": "Serial Bus Stream → Web Serial Buffer → Binary Packet Demuxer → Canvas Gauge Visualizer → Low-latency Control Pipeline",
-      "highlights": [
-        "Built direct browser-to-microcontroller serial communication using modern Web Serial API without proprietary drivers.",
-        "Engineered real-time 60 FPS canvas dial and trajectory indicators for motor speed and battery level.",
-        "Designed packet framing with CRC checksums ensuring zero corrupt instructions reaching hardware.",
-        "Implemented emergency kill-switch commands guaranteed to transmit with highest interrupt priority."
+      "architecture": "Flutter 3D Kinematic UI → Bluetooth Classic (HC-05) → Arduino C++ Parser → PCA9685 12-Bit PWM Driver → 6-DOF Servo Arm",
+      "architectureNodes": [
+        { "label": "Flutter App", "sub": "3D Kinematic UI" },
+        { "label": "HC-05 BT", "sub": "Serial Framing" },
+        { "label": "Arduino C++", "sub": "Command Parser" },
+        { "label": "PCA9685 PWM", "sub": "6-DOF Servos" }
       ],
-      "engineeringDecisions": "Utilized binary telemetry encoding over raw strings to reduce serial bus bandwidth utilization by 74%.",
-      "challenges": "Buffer overrun on high-baud-rate sensor bursts. Implemented a ring buffer in JavaScript to prevent dropped packets.",
-      "lessonsLearned": "Hardware engineering interfaces must fail safely and provide clear physical status indicators at all times."
+      "highlights": [
+        "Built a Flutter Android application featuring real-time 3D kinematic visualization for 6-axis robotic arm control.",
+        "Authored Arduino C++ firmware orchestrating 6 servo channels through a PCA9685 16-channel 12-bit PWM driver.",
+        "Implemented structured command framing over Bluetooth Classic (HC-05) between the mobile controller and microcontroller.",
+        "Documented hardware pinout, wiring, and setup in the repository."
+      ],
+      "engineeringDecisions": "Offloaded PWM timing to the dedicated PCA9685 hardware driver over I2C to prevent jitter across 6 simultaneous servo channels.",
+      "challenges": "Synchronizing 6 joint angles smoothly over a serial Bluetooth link without erratic servo jumps; addressed with bounded angle updates and structured packet parsing.",
+      "lessonsLearned": "Physical robotics software requires strict joint limits, predictable communication framing, and hardware-safe defaults.",
+      "outcomes": "Open-source Flutter controller and Arduino C++ firmware suite with documented wiring, pinout, and 3D kinematic control."
+    },
+    {
+      "id": "oneops",
+      "slug": "oneops-prototype",
+      "number": "05",
+      "featured": false,
+      "filterCategories": ["swe", "product"],
+      "title": "OneOps",
+      "tagline": "Mobile Engineering Control Center & Incident Capsule Prototype",
+      "category": "Developer Tooling · Prototype",
+      "domain": "Software Engineering · Technical Product · DevOps",
+      "projectType": "Personal Prototype · Live Web Preview",
+      "status": "Prototype · Live Preview",
+      "priority": 5,
+      "previewImage": "/assets/projects/oneops-preview.webp",
+      "previewAlt": "OneOps mobile engineering control center web preview hosted on Netlify",
+      "livingGraphic": null,
+      "problemStatement": "When software breaks in testing, engineers often lose critical device context across scattered logs, tickets, and repository trees.",
+      "solution": "Prototyped a mobile-first incident control center (Flutter/Dart + Node.js backend) that captures failures in an Incident Capsule, routes traffic via a controlled reverse proxy, and pulls GitHub repository context.",
+      "summary": "An incident-response prototype that turns a mobile device into an engineering control center—capturing real-device failures in an Incident Capsule, routing service traffic through a controlled reverse proxy, and supporting structured root-cause diagnosis.",
+      "technologies": [
+        "Dart",
+        "Flutter",
+        "JavaScript",
+        "Node.js",
+        "REST APIs",
+        "GitHub API",
+        "Docker"
+      ],
+      "github": "https://github.com/Piyush4521/oneops_prototype",
+      "demo": "https://oneops.netlify.app/",
+      "role": [
+        "System Design",
+        "Mobile Control Interface (Flutter/Dart)",
+        "Node.js Backend & Reverse Proxy",
+        "GitHub API Context Retrieval"
+      ],
+      "dna": {
+        "Type": "Personal Prototype",
+        "Mobile App": "Dart / Flutter (mobile/)",
+        "Backend": "Node.js + REST APIs (backend/)",
+        "VCS Integration": "GitHub REST API",
+        "Deployment": "Netlify Web Preview (oneops.netlify.app)"
+      },
+      "architecture": "Mobile Device Failure → Incident Capsule Capture → Controlled Reverse Proxy → Node.js Backend & GitHub Context → Diagnosis & Remediation",
+      "architectureNodes": [
+        { "label": "Flutter Client", "sub": "Incident Capsule" },
+        { "label": "Reverse Proxy", "sub": "Traffic Capture" },
+        { "label": "Node.js API", "sub": "Diagnosis Engine" },
+        { "label": "GitHub API", "sub": "Repo Context" }
+      ],
+      "highlights": [
+        "Developed an end-to-end prototype spanning mobile failure detection, engineering context retrieval, diagnosis, remediation proposals, and incident history.",
+        "Integrated Node.js REST APIs and GitHub API workflows to fetch repository context and support structured troubleshooting.",
+        "Separated mobile client, backend service, and lab experiments in a modular repository structure.",
+        "Deployed an interactive web preview on Netlify."
+      ],
+      "engineeringDecisions": "Modeled incidents as self-contained Incident Capsules so diagnosis workflows have reproducible request and device context before proposing fixes.",
+      "challenges": "Connecting mobile client state, reverse-proxy telemetry, and repository inspection into one coherent workflow; resolved by structuring clear API boundaries between backend and mobile modules.",
+      "lessonsLearned": "Developer tooling earns trust when diagnostic steps are transparent, reproducible, and gated by explicit engineer review.",
+      "outcomes": "Interactive prototype deployed at oneops.netlify.app with modular mobile, backend, and lab directories."
     },
     {
       "id": "oneflux",
       "slug": "oneflux",
-      "number": "07",
+      "number": "06",
+      "featured": false,
+      "filterCategories": ["robotics-iot", "ai-ml", "swe"],
       "title": "OneFlux",
-      "tagline": "Reactive State Management & Observable Event Bus",
-      "category": "Core Architecture · Developer Library",
-      "priority": 7,
-      "summary": "An ultra-lightweight reactive state management and event-driven store for modern web applications featuring zero external dependencies and sub-2KB bundle footprint.",
+      "tagline": "Non-Invasive IoT Energy Monitoring & AI Device Fingerprinting System",
+      "category": "IoT Systems · Applied AI",
+      "domain": "Core Engineering · AI/ML · Software Engineering",
+      "projectType": "Personal Hardware + Cloud Project · Live Dashboard",
+      "status": "Live Dashboard",
+      "priority": 6,
+      "previewImage": "/assets/projects/oneflux-preview.webp",
+      "previewAlt": "OneFlux IoT energy monitoring React dashboard hosted on Firebase",
+      "livingGraphic": "iot-telemetry",
+      "problemStatement": "Household energy meters lack appliance-level visibility, local safety-trip automation, and real-time cloud cost/CO2 feedback.",
+      "solution": "Built a non-invasive ESP32 + PZEM-004T sensing pipeline with local safety trips, Firebase sync, AI-driven device fingerprinting, and a live React + Vite dashboard.",
+      "summary": "A non-invasive IoT energy monitoring and safety-automation pipeline combining ESP32 + PZEM-004T AC sensing firmware, Firebase real-time sync, AI-driven device fingerprinting, remote relay control, and a React + Vite analytics dashboard.",
       "technologies": [
-        "TypeScript",
-        "Reactive Streams",
-        "Event Emitter",
-        "Jest",
+        "ESP32",
+        "Arduino C++",
+        "PZEM-004T",
+        "React.js",
         "Vite",
-        "ES Modules"
+        "Firebase",
+        "JavaScript"
       ],
       "github": "https://github.com/Piyush4521/OneFlux",
       "demo": "https://oneflux-41cbc.web.app/",
       "role": [
-        "Library Author & Architect",
-        "API Contract Design",
-        "Unit Test Suite",
-        "Documentation & Benchmarking"
+        "Embedded Firmware (firmware/oneflux_esp32/)",
+        "Firebase Cloud Sync",
+        "React + Vite Telemetry Dashboard (OneFlux/)",
+        "Device Fingerprinting Logic"
       ],
       "dna": {
-        "Language": "TypeScript (Strict Mode)",
-        "Pattern": "Unidirectional Data Flow + Observables",
-        "Footprint": "1.8 KB minified + gzipped",
-        "Test Coverage": "Comprehensive Unit & Branch Coverage (Jest)",
-        "Build": "Rollup / Vite Dual ESM/CJS Output"
+        "Type": "Personal IoT + Full-Stack Project",
+        "Firmware": "ESP32 + PZEM-004T Sensor",
+        "Cloud": "Firebase Real-Time Sync",
+        "Dashboard": "React.js + Vite",
+        "Deployment": "Firebase Hosting (oneflux-41cbc.web.app)"
       },
-      "architecture": "Action Dispatch → Immutable Reducer Stream → Subscriber Notifier Queue → Selective Component Re-render",
-      "highlights": [
-        "Implemented zero-dependency micro-observable architecture with sub-2KB footprint.",
-        "Engineered time-travel debugging capabilities with serializable state diff snapshots.",
-        "Achieved high-rigor test coverage across complex asynchronous state transitions.",
-        "Published with complete TypeScript definitions and comprehensive integration guides."
+      "architecture": "PZEM-004T AC Sensor → ESP32 Firmware & Local Safety Trip → Firebase Sync → React.js Cost, CO2 & Relay Dashboard",
+      "architectureNodes": [
+        { "label": "PZEM-004T", "sub": "AC Sensor" },
+        { "label": "ESP32 Firmware", "sub": "Local Safety Trip" },
+        { "label": "Firebase", "sub": "Real-Time Sync" },
+        { "label": "React + Vite", "sub": "Analytics & Relay" }
       ],
-      "engineeringDecisions": "Avoided Proxies in core loops to guarantee compatibility with constrained embedded browsers and legacy mobile engines.",
-      "challenges": "Preventing memory leaks from abandoned subscriptions. Implemented auto-cleanup symbol disposers.",
-      "lessonsLearned": "Clean API ergonomics and predictable behavior drive developer adoption far more than complex features."
+      "highlights": [
+        "Built ESP32 firmware interfacing with a non-invasive PZEM-004T sensor for real-time voltage, current, and power telemetry.",
+        "Implemented local safety trip logic and remote relay control synchronized through Firebase.",
+        "Created a React + Vite dashboard displaying live energy consumption, estimated cost, CO2 metrics, and appliance fingerprinting.",
+        "Deployed the live web dashboard on Firebase Hosting."
+      ],
+      "engineeringDecisions": "Kept critical safety trip handling local on the ESP32 microcontroller so protection does not depend on cloud round-trip latency.",
+      "challenges": "Distinguishing appliance power signatures reliably from noisy AC sensor readings; addressed with baseline sampling and threshold-based fingerprinting.",
+      "lessonsLearned": "Edge-to-cloud IoT architectures must keep safety-critical actuation local while using the cloud for visibility and remote management.",
+      "outcomes": "Live React telemetry dashboard deployed on Firebase Hosting (oneflux-41cbc.web.app) paired with ESP32 monorepo firmware."
     },
     {
       "id": "onegaurd",
       "slug": "onegaurd",
-      "number": "08",
-      "title": "OneGaurd (OneGuard)",
-      "tagline": "Zero-Trust Client-Side API Payload Sanitization Layer",
-      "category": "Application Security · Defensive Architecture",
-      "priority": 8,
-      "summary": "A client-side security middleware and schema contract defense layer mitigating injection vulnerabilities, parameter tampering, and malformed network payloads before network dispatch.",
+      "number": "07",
+      "featured": false,
+      "filterCategories": ["robotics-iot", "swe"],
+      "title": "OneGaurd (IoT Appliance Auditing)",
+      "tagline": "ESP32 Non-Invasive AC Auditing, Firebase Realtime DB & React Pipeline",
+      "category": "Embedded IoT · Telemetry",
+      "domain": "Core Engineering · Software Engineering",
+      "projectType": "Personal Hardware + Cloud Project",
+      "status": "Completed Repository",
+      "priority": 7,
+      "previewImage": null,
+      "previewAlt": "OneGaurd ESP32 to Firebase Realtime Database to React.js pipeline diagram",
+      "livingGraphic": null,
+      "problemStatement": "Monitoring individual AC appliances without invasive rewiring or expensive cloud servers requires a lightweight embedded-to-cloud architecture.",
+      "solution": "Implemented an ESP32 DevKit V1 + PZEM-004T pipeline streaming telemetry over HTTPS REST to Firebase Realtime Database and a React.js + Vite analytics dashboard.",
+      "summary": "A low-cost full-stack IoT appliance auditing pipeline connecting ESP32 firmware and PZEM-004T AC sensing over HTTPS REST to Firebase Realtime Database and a React.js + Vite power analytics dashboard.",
       "technologies": [
-        "TypeScript",
-        "Schema Validation",
-        "Web Security",
-        "Fetch Interceptors",
-        "Node.js",
-        "Jest"
+        "ESP32",
+        "PZEM-004T",
+        "Firebase Realtime DB",
+        "React.js",
+        "Vite",
+        "HTTPS REST",
+        "Arduino C++"
       ],
       "github": "https://github.com/Piyush4521/OneGaurd",
       "demo": null,
       "role": [
-        "Security Architect",
-        "Schema Validator Engine",
-        "HTTP Interceptor Layer",
-        "Threat Modeling"
+        "Hardware & Sensor Integration",
+        "ESP32 HTTPS REST Telemetry",
+        "Device Fingerprinting Algorithm",
+        "React.js Analytics UI"
       ],
       "dna": {
-        "Core": "TypeScript Strict Sanitization Matrix",
-        "Integration": "Universal Fetch & Axios Interceptor Hook",
-        "Rule Engine": "Declarative Schema Specification",
-        "Threat Coverage": "XSS, SQLi Pattern Heuristics, Schema Drift",
-        "Runtime": "Browser & Node.js Universal"
+        "Type": "Personal IoT + Web Project",
+        "Hardware": "ESP32 DevKit V1 + PZEM-004T",
+        "Database": "Firebase Realtime Database",
+        "Frontend": "React.js + Vite",
+        "Transport": "HTTPS REST"
       },
-      "architecture": "Outgoing HTTP Request → Schema Validation Gate → Payload Deep Sanitization → Cryptographic Checksum → Safe Network Transport",
-      "highlights": [
-        "Built declarative schema validation protecting REST endpoints from client-side parameter pollution.",
-        "Engineered deep string sanitization stripping script tags, unicode exploits, and malformed JSON payloads.",
-        "Added zero-overhead development mode warning logs highlighting schema contract drift.",
-        "Integrated seamlessly with modern fetch and Axios network clients."
+      "architecture": "PZEM-004T Sensor → ESP32 Firmware (HTTPS REST) → Firebase Realtime DB → React.js Power Analytics & Relay Control",
+      "architectureNodes": [
+        { "label": "PZEM-004T", "sub": "Non-Invasive AC" },
+        { "label": "ESP32 DevKit", "sub": "HTTPS REST" },
+        { "label": "Realtime DB", "sub": "Cloud Telemetry" },
+        { "label": "React + Vite", "sub": "Relay & Analytics" }
       ],
-      "engineeringDecisions": "Designed with a fail-closed philosophy: any payload failing validation is rejected before initiating network traffic.",
-      "challenges": "Performance impact on deep nested JSON payloads. Solved with compiled fast-path validator functions.",
-      "lessonsLearned": "Defense-in-depth requires validation at both client boundaries and server controllers."
+      "highlights": [
+        "Engineered a non-invasive AC power monitoring pipeline from ESP32 microcontroller firmware to Firebase Realtime Database.",
+        "Implemented device fingerprinting heuristics and live power analytics in a React.js + Vite frontend.",
+        "Supported remote relay control and real-time telemetry updates over HTTPS REST.",
+        "Documented hardware setup and architecture in the repository."
+      ],
+      "engineeringDecisions": "Used standard HTTPS REST writes from the ESP32 to Firebase Realtime DB to minimize firmware protocol overhead and operate within free-tier cloud limits.",
+      "challenges": "Balancing frequent telemetry updates against microcontroller memory and Wi-Fi stability; mitigated with batched intervals and clean JSON payloads.",
+      "lessonsLearned": "Simple, standard transport protocols like HTTPS REST make embedded-to-cloud debugging far more reliable.",
+      "outcomes": "Documented low-cost IoT appliance auditing repository with ESP32 firmware and React.js dashboard."
+    },
+    {
+      "id": "onetravel",
+      "slug": "onetravel",
+      "number": "08",
+      "featured": false,
+      "filterCategories": ["swe", "product"],
+      "title": "OneTravel",
+      "tagline": "AI-Tailored Multi-Day Itinerary & Routing Platform",
+      "category": "Full-Stack Web · AI Product",
+      "domain": "Software Engineering · Technical Product",
+      "projectType": "Personal Full-Stack Project",
+      "status": "In Development / Repository",
+      "priority": 8,
+      "previewImage": null,
+      "previewAlt": "OneTravel Next.js, TypeScript, and Prisma itinerary architecture diagram",
+      "livingGraphic": null,
+      "problemStatement": "Planning multi-day trips across destinations, budgets, and personal interests typically involves manual coordination across separate maps and notes.",
+      "solution": "Built a Next.js, TypeScript, and Prisma application that normalizes destination, budget, and interest constraints into structured day-by-day itineraries.",
+      "summary": "A Next.js and TypeScript travel planning application that takes destination, budget, and user interests to generate structured day-by-day itineraries with routing and localized recommendations.",
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Prisma",
+        "Tailwind CSS",
+        "REST APIs"
+      ],
+      "github": "https://github.com/Piyush4521/OneTravel",
+      "demo": null,
+      "role": [
+        "Full-Stack Architecture",
+        "Next.js App & API Routes",
+        "Prisma Schema & Persistence",
+        "Itinerary Generation Flow"
+      ],
+      "dna": {
+        "Type": "Personal Full-Stack Project",
+        "Framework": "Next.js + TypeScript",
+        "ORM / Data": "Prisma",
+        "Styling": "Tailwind CSS / PostCSS"
+      },
+      "architecture": "User Preferences (Destination, Budget, Interests) → Next.js Server Logic → Structured Day-by-Day Itinerary & Prisma Persistence",
+      "architectureNodes": [
+        { "label": "Next.js UI", "sub": "Budget & Interests" },
+        { "label": "API Routes", "sub": "TypeScript Logic" },
+        { "label": "Prisma ORM", "sub": "Schema Models" },
+        { "label": "Itinerary View", "sub": "Day-by-Day Plan" }
+      ],
+      "highlights": [
+        "Built with Next.js, TypeScript, and Prisma for type-safe full-stack itinerary modeling.",
+        "Generates structured day-by-day schedules tailored to destination, budget, and traveler interests.",
+        "Organized with ESLint, TypeScript config, and modular frontend/backend structure."
+      ],
+      "engineeringDecisions": "Adopted Next.js with TypeScript and Prisma to keep UI, API contracts, and database models strongly typed across a single codebase.",
+      "challenges": "Constraining free-form travel preferences into structured, budget-aware daily schedules; solved by normalizing input parameters before itinerary generation.",
+      "lessonsLearned": "Strong schema typing between frontend forms and backend persistence eliminates common itinerary state bugs.",
+      "outcomes": "Modular Next.js + Prisma full-stack repository under active development."
     },
     {
       "id": "portfolio-core",
       "slug": "portfolio-core",
       "number": "09",
-      "title": "Portfolio Core",
-      "tagline": "Editorial Engineering Portfolio & Production PWA System",
-      "category": "Web Architecture · Design Engineering",
+      "featured": false,
+      "filterCategories": ["robotics-iot", "product"],
+      "title": "Core Engineering Portfolio (IoT & Robotics)",
+      "tagline": "Dedicated Portfolio for Embedded Systems, IoT & Robotics Engineering",
+      "category": "Core Engineering · Web Showcase",
+      "domain": "Robotics Software · Core Engineering",
+      "projectType": "Personal Production Portfolio · Live Deployment",
+      "status": "Live Deployment",
       "priority": 9,
-      "summary": "The production-grade editorial portfolio web application featuring zero-dependency vanilla styling, responsive horizontal gliding showcase, offline Service Worker, and PWA capabilities.",
+      "previewImage": "/assets/projects/core-portfolio-preview.webp",
+      "previewAlt": "Piyush Sonawane Embedded Systems, IoT and Robotics Core Engineering Portfolio hosted on Vercel",
+      "livingGraphic": null,
+      "problemStatement": "Interdisciplinary engineers risk diluting domain focus when hardware/embedded projects compete for space with web/AI systems in one undifferentiated feed.",
+      "solution": "Built and deployed a dedicated companion portfolio at piyush-core.vercel.app focused exclusively on Embedded Systems, IoT hardware pipelines, and Robotics.",
+      "summary": "My companion engineering portfolio dedicated specifically to Embedded Systems, IoT hardware pipelines, microcontroller firmware, and Robotics projects, complementing this Software & AI portfolio.",
       "technologies": [
-        "HTML5 Semantic",
-        "Vanilla CSS",
-        "Modern JavaScript",
-        "Vite",
-        "Service Worker",
-        "PWA Manifest"
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "Embedded & IoT Showcase",
+        "Vercel"
       ],
       "github": "https://github.com/Piyush4521/Portfolio_core",
-      "demo": "https://piyushsonawane.dev/",
+      "demo": "https://piyush-core.vercel.app/",
       "role": [
-        "Design Engineering",
-        "PWA Architecture",
-        "Performance Optimization",
-        "Accessibility Compliance"
+        "Portfolio Architecture",
+        "Embedded & Robotics Case Curation",
+        "Frontend Implementation",
+        "Vercel Deployment"
       ],
       "dna": {
-        "Structure": "Semantic HTML5 + Accessible ARIA",
-        "Styling": "Vanilla CSS Design System (Zero Frameworks)",
-        "Scripting": "Modular Vanilla JavaScript (ES2024)",
-        "Offline": "Custom Service Worker Cache-First Engine",
-        "Standards": "WCAG 2.1 AA Compliant, 100/100 Lighthouse Target"
+        "Type": "Companion Production Portfolio",
+        "Focus": "Embedded Systems, IoT & Robotics",
+        "Frontend": "HTML5 + CSS3 + JavaScript",
+        "Deployment": "Vercel (piyush-core.vercel.app)"
       },
-      "architecture": "Static Minimal Asset Delivery → Service Worker Offline Cache → Dynamic Horizontal Reel Stream → Accessible Dialog Modals",
+      "architecture": "Static Web Showcase → Hardware & Firmware Project Case Studies → IoT Resume & GitHub Links",
+      "architectureNodes": [
+        { "label": "Web Showcase", "sub": "HTML / CSS / JS" },
+        { "label": "Hardware Cases", "sub": "IoT & Robotics" },
+        { "label": "IoT Resume", "sub": "Role-Focused PDF" },
+        { "label": "Vercel CDN", "sub": "piyush-core.vercel.app" }
+      ],
       "highlights": [
-        "Engineered 100% vanilla CSS design system honoring strict anti-vibe-coding constraints.",
-        "Constructed interactive horizontal project reel with continuous gliding, drag-to-scroll, and pause-on-hover.",
-        "Integrated Service Worker caching ensuring instant offline loading across all devices.",
-        "Implemented accessible keyboard navigation, command palette (⌘K), and responsive modals."
+        "Dedicated showcase separating hardware, embedded firmware, and robotics work from software/AI web engineering.",
+        "Hosted live on Vercel at piyush-core.vercel.app.",
+        "Cross-linked with this Software & AI portfolio for interdisciplinary engineering recruiters."
       ],
-      "engineeringDecisions": "Chose Vanilla CSS and zero-dependency JS to eliminate framework bloat and guarantee sub-second initial load on any device.",
-      "challenges": "Balancing complex interactive animations with strict anti-vibe-coding editorial aesthetics. Solved with precise typographic hierarchy and subtle physics.",
-      "lessonsLearned": "High-craft editorial typography paired with native web standards produces timeless, blazing-fast web software."
-    }
-  ],
-  "flagshipProjects": [
-    {
-      "id": "techorbit",
-      "slug": "kh147-techorbit",
-      "number": "01",
-      "title": "KH147-TechOrbit (Chord)",
-      "tagline": "Collaborative AI Disaster Response & Crisis Telemetry Platform",
-      "category": "AI Systems · Real-Time Coordination",
-      "summary": "A collaborative human-AI crisis response platform engineered to coordinate multi-agency relief teams, emergency dispatch requests, automated situation synthesis, and geospatial crisis mapping during regional disasters.",
-      "technologies": [
-        "React.js",
-        "Vite",
-        "Tailwind CSS",
-        "Leaflet",
-        "REST APIs",
-        "Real-Time Telemetry"
-      ],
-      "github": "https://github.com/Piyush4521/KH147-TechOrbit",
-      "demo": "https://chord-neon.vercel.app/"
-    },
-    {
-      "id": "oneops",
-      "slug": "oneops-prototype",
-      "number": "02",
-      "title": "OneOps",
-      "tagline": "AI Incident Commander for Distributed Infrastructure & Edge Devices",
-      "category": "Systems Engineering · Developer Tooling",
-      "summary": "An automated incident response commander that monitors real hardware device telemetry, inspects repository codebases, synthesizes root-cause diagnoses, and generates sandboxed remediation pull requests.",
-      "technologies": [
-        "JavaScript",
-        "Node.js",
-        "REST APIs",
-        "GitHub API",
-        "Git",
-        "Docker"
-      ],
-      "github": "https://github.com/Piyush4521/oneops_prototype",
-      "demo": "https://oneops.netlify.app/"
-    },
-    {
-      "id": "onemeal",
-      "slug": "onemeal",
-      "number": "03",
-      "title": "OneMeal",
-      "tagline": "AI-Powered Food Donation & Logistics Platform",
-      "category": "Full-Stack System · AI Integration",
-      "summary": "A full-stack React and TypeScript platform connecting food donors, NGOs, and community receivers through donation workflows, automated Gemini AI food freshness inspection, and geolocation routing.",
-      "technologies": [
-        "React.js",
-        "TypeScript",
-        "Vite",
-        "Firebase Auth",
-        "Firestore",
-        "Gemini API"
-      ],
-      "github": "https://github.com/Piyush4521/OneMeal",
-      "demo": "https://onemeal-43e9a.web.app/"
-    },
-    {
-      "id": "onetravel",
-      "slug": "onetravel",
-      "number": "04",
-      "title": "OneTravel",
-      "tagline": "Multi-Stop Geographic Itinerary & Path Optimization Platform",
-      "category": "Geographic Systems · Travel Tech",
-      "summary": "A high-performance travel planning engine with multi-stop geographic path calculation, live weather forecasting feeds, and budgetary constraints tailored for multi-city transit.",
-      "technologies": [
-        "React.js",
-        "TypeScript",
-        "Leaflet",
-        "OpenWeather API"
-      ],
-      "github": "https://github.com/Piyush4521/OneTravel",
-      "demo": null
-    }
-  ],
-  "labBuilds": [
-    {
-      "name": "KH147-TechOrbit (Chord)",
-      "tag": "Disaster Response",
-      "description": "Collaborative human-AI crisis response platform coordinating relief teams and crisis mapping.",
-      "tech": "React · Leaflet · Real-Time APIs",
-      "github": "https://github.com/Piyush4521/KH147-TechOrbit",
-      "demo": "https://chord-neon.vercel.app/"
-    },
-    {
-      "name": "OneOps",
-      "tag": "Incident Commander",
-      "description": "AI incident commander diagnosing device telemetry and generating automated verification PRs.",
-      "tech": "Node.js · GitHub API · Docker",
-      "github": "https://github.com/Piyush4521/oneops_prototype",
-      "demo": "https://oneops.netlify.app/"
-    },
-    {
-      "name": "OneMeal",
-      "tag": "AI Logistics",
-      "description": "AI-powered food donation and distribution platform with automated freshness grading.",
-      "tech": "React · Firebase · Gemini AI",
-      "github": "https://github.com/Piyush4521/OneMeal",
-      "demo": "https://onemeal-43e9a.web.app/"
-    },
-    {
-      "name": "OneTravel",
-      "tag": "Route Optimization",
-      "description": "Multi-stop itinerary planning engine with weather forecasting integration.",
-      "tech": "React · Leaflet · Weather API",
-      "github": "https://github.com/Piyush4521/OneTravel"
-    },
-    {
-      "name": "AI Stroke Detection",
-      "tag": "Medical Diagnostic",
-      "description": "Full-stack medical imaging platform classifying stroke subtypes and rendering lesion masks.",
-      "tech": "React · Node · Python · TF",
-      "github": "https://github.com/Piyush4521/AI-Stroke-Detection-System"
-    },
-    {
-      "name": "Robo App",
-      "tag": "Hardware Telemetry",
-      "description": "Real-time robotics telemetry visualization dashboard and communication controller.",
-      "tech": "Web Serial API · Canvas · C++",
-      "github": "https://github.com/Piyush4521/Robo_App"
-    },
-    {
-      "name": "OneFlux",
-      "tag": "Reactive Library",
-      "description": "Ultra-lightweight reactive state management and event-driven store under 2KB footprint.",
-      "tech": "TypeScript · RxJS Patterns · Jest",
-      "github": "https://github.com/Piyush4521/OneFlux",
-      "demo": "https://oneflux-41cbc.web.app/"
-    },
-    {
-      "name": "OneGaurd",
-      "tag": "Security Middleware",
-      "description": "Zero-trust client-side API payload sanitization layer protecting single-page apps against injection.",
-      "tech": "TypeScript · Schema Validation · Web Security",
-      "github": "https://github.com/Piyush4521/OneGaurd"
-    },
-    {
-      "name": "Portfolio Core",
-      "tag": "Editorial PWA",
-      "description": "Editorial engineering portfolio with vanilla styling, offline PWA, and horizontal project stream.",
-      "tech": "Vanilla CSS · JavaScript · PWA",
-      "github": "https://github.com/Piyush4521/Portfolio_core",
-      "demo": "https://piyushsonawane.dev/"
+      "engineeringDecisions": "Maintained a dedicated Core Engineering portfolio alongside the Software portfolio so recruiters in either discipline immediately see relevant work without noise.",
+      "challenges": "Presenting interdisciplinary ENTC + Software skills clearly to specialized hiring teams; solved with two focused, cross-linked portfolios.",
+      "lessonsLearned": "Role-focused positioning helps both software and hardware engineering managers evaluate fit quickly.",
+      "outcomes": "Live companion portfolio at piyush-core.vercel.app cross-linked with this Software & AI portfolio."
     }
   ],
   "experience": [
@@ -570,120 +567,147 @@
       "company": "MCMH HealthTech Solutions (MyClinic)",
       "role": "Software Product Engineering Intern",
       "period": "June 9, 2026 – September 9, 2026",
-      "type": "Verified SDE Internship",
+      "type": "Verified 3-Month Internship",
       "location": "Solapur, Maharashtra, India",
       "certificateDate": "October 09, 2026",
       "certificatePath": "/assets/experience/MCMH_Internship_Experience_Letter.pdf",
-      "description": "Contributed to the design and development of production platform features for MyClinic, implementing clean, maintainable code, rigorous feature testing, and bug fixing alongside engineering leads across the SDLC.",
+      "description": "Completed a 3-month Software Product Engineering internship on the MyClinic healthcare platform, building full-stack product features, testing workflows, and resolving defects alongside engineering leads.",
       "stack": [
         "React",
         "TypeScript",
         "Vite",
         "Supabase",
+        "PostgreSQL",
         "REST APIs",
-        "Git",
-        "PostgreSQL"
+        "Git"
       ],
       "points": [
-        "Developed full-stack application features using React, TypeScript, Vite, Supabase, and REST APIs connecting frontend interfaces with persistent databases.",
-        "Implemented UI components, application logic, database operations, input validation, and feature workflows within an active healthcare software product.",
-        "Investigated and debugged UI behavior, API responses, database operations, and data flows alongside engineering leads to improve software reliability.",
-        "Maintained Git-based workflows for version control, feature branches, peer code reviews, troubleshooting, and continuous application integration.",
-        "Formally certified by MCMH HealthTech Solutions via official Experience Letter dated October 09, 2026."
+        "Developed full-stack product features using React, TypeScript, Vite, and Supabase, connecting frontend interfaces with persistent PostgreSQL/backend services.",
+        "Implemented UI components, API integrations, database operations, input validation, and feature workflows within an active healthcare software codebase.",
+        "Investigated and debugged UI behavior, API responses, database interactions, and data-flow issues alongside engineering leads to resolve functional defects.",
+        "Used Git-based development workflows for version control, feature development, troubleshooting, and integrating application updates.",
+        "Formally certified by MCMH HealthTech Solutions via Experience Letter dated October 09, 2026."
+      ],
+      "contributions": [
+        {
+          "id": "frontend",
+          "label": "Frontend Development",
+          "tech": ["React", "TypeScript", "Vite"],
+          "responsibility": "Built interactive UI components and feature workflows for the MyClinic web application.",
+          "impact": "Connected user-facing views cleanly to backend APIs with type-safe component state and input validation."
+        },
+        {
+          "id": "backend-api",
+          "label": "Backend & API Integration",
+          "tech": ["REST APIs", "Supabase"],
+          "responsibility": "Integrated frontend workflows with backend service endpoints and structured API payloads.",
+          "impact": "Ensured reliable request/response handling and consistent data flow across application modules."
+        },
+        {
+          "id": "database",
+          "label": "Database Operations",
+          "tech": ["PostgreSQL", "Supabase"],
+          "responsibility": "Implemented persistent database operations and validation logic for healthcare product features.",
+          "impact": "Maintained accurate data persistence between client forms and relational backend tables."
+        },
+        {
+          "id": "testing-debug",
+          "label": "Testing & Debugging",
+          "tech": ["Feature Testing", "Defect Resolution"],
+          "responsibility": "Executed feature testing and investigated UI, API, and database interaction defects alongside engineering leads.",
+          "impact": "Identified root causes of functional issues and improved overall application reliability."
+        },
+        {
+          "id": "git-collab",
+          "label": "Git Collaboration",
+          "tech": ["Git", "SDLC"],
+          "responsibility": "Managed source changes, feature integration, and troubleshooting using Git-based team workflows.",
+          "impact": "Supported clean, maintainable code delivery across active product iterations."
+        }
+      ],
+      "illustrativePipeline": [
+        { "label": "React + TypeScript", "sub": "Vite Frontend Bundle" },
+        { "label": "REST APIs", "sub": "Validation & Flows" },
+        { "label": "Supabase", "sub": "Backend Services" },
+        { "label": "PostgreSQL", "sub": "Persistent Store" }
       ]
     }
   ],
-  "technicalUniverse": {
-    "categories": [
-      {
-        "name": "Languages",
-        "skills": [
-          "JavaScript (ES2024)",
-          "TypeScript",
-          "Python",
-          "Java",
-          "C",
-          "SQL"
-        ]
-      },
-      {
-        "name": "Frontend",
-        "skills": [
-          "React.js",
-          "HTML5 & Semantic Web",
-          "CSS3 / Vanilla CSS",
-          "Tailwind CSS",
-          "Vite",
-          "React Leaflet",
-          "DOM & Web APIs"
-        ]
-      },
-      {
-        "name": "Backend",
-        "skills": [
-          "Node.js",
-          "Express.js",
-          "RESTful Architecture",
-          "JWT Authentication",
-          "Authorization Systems",
-          "API Integration",
-          "JSON Streams"
-        ]
-      },
-      {
-        "name": "Databases",
-        "skills": [
-          "PostgreSQL",
-          "Supabase",
-          "MongoDB",
-          "Cloud Firestore",
-          "Firebase",
-          "Oracle SQL"
-        ]
-      },
-      {
-        "name": "AI & Machine Learning",
-        "skills": [
-          "TensorFlow",
-          "Google Gemini API",
-          "Python Model Integration",
-          "Image Analysis & Computer Vision",
-          "Prompt Engineering"
-        ]
-      },
-      {
-        "name": "Cloud & DevOps",
-        "skills": [
-          "Docker",
-          "AWS (EC2, S3, RDS)",
-          "Linux Administration",
-          "Git & GitHub",
-          "GitHub Actions",
-          "CI/CD Pipelines",
-          "Firebase Hosting"
-        ]
-      },
-      {
-        "name": "Testing & Methods",
-        "skills": [
-          "API Testing",
-          "Unit Testing",
-          "Integration Testing",
-          "Functional Testing",
-          "Data Validation",
-          "SDLC",
-          "Agile Workflows"
-        ]
-      }
-    ]
-  },
+  "achievements": [
+    {
+      "tag": "HACKATHONS",
+      "metric": "1× Winner · 2× Top 4",
+      "title": "Competitive Regional Hackathons",
+      "detail": "1× Grand Winner and 2× Top 4 Finishes building crisis-response and logistics systems.",
+      "caseId": "techorbit"
+    },
+    {
+      "tag": "ACADEMICS",
+      "metric": "8.43 SGPA",
+      "title": "B.E. ENTC (Through Sem VI)",
+      "detail": "N. B. Navale Sinhgad College of Engineering, Solapur (2023–2027) · HSC: 77.23%.",
+      "caseId": null
+    },
+    {
+      "tag": "LEADERSHIP",
+      "metric": "NBNSCOE",
+      "title": "Associate General & Cultural Secretary",
+      "detail": "Associate General Secretary & Departmental Cultural Secretary coordinating student engineering initiatives.",
+      "caseId": null
+    },
+    {
+      "tag": "SHIPPED WORK",
+      "metric": "9 Repos · 5 Live",
+      "title": "Open-Source & Cloud Deployments",
+      "detail": "Verified repositories across SWE, AI/ML, Robotics & IoT with 5 live web deployments.",
+      "caseId": null
+    }
+  ],
+  "skills": [
+    { "id": "javascript", "aliases": ["JS", "ES2024", "ECMAScript"], "sym": "Js", "name": "JavaScript", "cat": "LANGUAGES", "evidenceType": "Project-Proven", "role": "Full-stack web apps, REST clients, browser APIs, and IoT dashboards.", "projectIds": ["oneops", "oneflux", "onegaurd", "ai-stroke", "portfolio-core"], "experienceRef": null },
+    { "id": "typescript", "aliases": ["TS"], "sym": "Ts", "name": "TypeScript", "cat": "LANGUAGES", "evidenceType": "Internship & Projects", "role": "Type-safe frontend and full-stack workflows across production and project codebases.", "projectIds": ["techorbit", "onemeal", "onetravel"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "python", "aliases": ["Py"], "sym": "Py", "name": "Python", "cat": "LANGUAGES", "evidenceType": "Project-Proven", "role": "Deep learning inference pipelines and backend ML integration.", "projectIds": ["ai-stroke"], "experienceRef": null },
+    { "id": "java", "aliases": ["JVM"], "sym": "Jv", "name": "Java", "cat": "LANGUAGES", "evidenceType": "Resume-Documented", "role": "Object-oriented programming, data structures, and core CS coursework.", "projectIds": [], "experienceRef": null },
+    { "id": "c-cpp", "aliases": ["C", "C++", "Arduino C++"], "sym": "C", "name": "C / C++", "cat": "LANGUAGES", "evidenceType": "Project-Proven", "role": "Embedded microcontroller firmware for Arduino and ESP32 hardware systems.", "projectIds": ["robo-app", "oneflux", "onegaurd"], "experienceRef": null },
+    { "id": "dart", "aliases": ["Flutter Dart"], "sym": "Dt", "name": "Dart", "cat": "LANGUAGES", "evidenceType": "Project-Proven", "role": "Cross-platform mobile engineering control and 3D robotic arm interfaces.", "projectIds": ["robo-app", "oneops"], "experienceRef": null },
+    { "id": "sql", "aliases": ["ANSI SQL", "Oracle SQL"], "sym": "Sq", "name": "SQL", "cat": "LANGUAGES", "evidenceType": "Internship & Projects", "role": "Relational queries, schema design, and data validation across PostgreSQL and Oracle SQL.", "projectIds": ["onetravel"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+
+    { "id": "react", "aliases": ["React", "React.js"], "sym": "Re", "name": "React.js", "cat": "FRONTEND", "evidenceType": "Internship & Projects", "role": "Production UI components, state workflows, and real-time dashboards.", "projectIds": ["techorbit", "onemeal", "ai-stroke", "oneflux", "onegaurd"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "nextjs", "aliases": ["Next", "Next.js"], "sym": "Nx", "name": "Next.js", "cat": "FRONTEND", "evidenceType": "Project-Proven", "role": "Full-stack React framework with App Router and TypeScript.", "projectIds": ["onetravel"], "experienceRef": null },
+    { "id": "vite", "aliases": ["Vite.js"], "sym": "Vt", "name": "Vite", "cat": "FRONTEND", "evidenceType": "Internship & Projects", "role": "Fast ESM bundling and development workflow for React and vanilla web apps.", "projectIds": ["techorbit", "onemeal", "oneflux", "onegaurd"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "tailwind", "aliases": ["Tailwind", "Tailwind CSS"], "sym": "Tw", "name": "Tailwind CSS", "cat": "FRONTEND", "evidenceType": "Project-Proven", "role": "Responsive utility-first UI styling for rapid product iteration.", "projectIds": ["techorbit", "onemeal", "onetravel"], "experienceRef": null },
+    { "id": "flutter", "aliases": ["Flutter Mobile"], "sym": "Fl", "name": "Flutter", "cat": "FRONTEND", "evidenceType": "Project-Proven", "role": "Android controller applications and real-time 3D kinematic visualization.", "projectIds": ["robo-app", "oneops"], "experienceRef": null },
+    { "id": "leaflet", "aliases": ["React Leaflet", "OSM", "GIS"], "sym": "Lf", "name": "Leaflet GIS", "cat": "FRONTEND", "evidenceType": "Project-Proven", "role": "Interactive OpenStreetMap geospatial routing and crisis mapping.", "projectIds": ["techorbit", "onemeal"], "experienceRef": null },
+
+    { "id": "nodejs", "aliases": ["Node", "Node.js"], "sym": "Nd", "name": "Node.js", "cat": "BACKEND", "evidenceType": "Project-Proven", "role": "REST API services, reverse-proxy telemetry, and ML gateway orchestration.", "projectIds": ["oneops", "ai-stroke"], "experienceRef": null },
+    { "id": "express", "aliases": ["Express", "Express.js"], "sym": "Ex", "name": "Express.js", "cat": "BACKEND", "evidenceType": "Project-Proven", "role": "Authenticated REST routing, file upload handling, and middleware.", "projectIds": ["ai-stroke"], "experienceRef": null },
+    { "id": "rest-apis", "aliases": ["REST", "HTTP", "API"], "sym": "Ap", "name": "REST APIs", "cat": "BACKEND", "evidenceType": "Internship & Projects", "role": "Frontend-to-backend integration, GitHub API, and embedded HTTPS telemetry.", "projectIds": ["techorbit", "oneops", "onegaurd", "onetravel"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "jwt-auth", "aliases": ["JWT", "Auth", "Firebase Auth"], "sym": "Jw", "name": "JWT & Auth", "cat": "BACKEND", "evidenceType": "Project-Proven", "role": "Token-based authentication, authorization, and Firebase Auth.", "projectIds": ["ai-stroke", "onemeal"], "experienceRef": null },
+
+    { "id": "tensorflow", "aliases": ["TF", "Keras", "Deep Learning"], "sym": "Tf", "name": "TensorFlow", "cat": "AI_ML", "evidenceType": "Project-Proven", "role": "Medical CT image classification and lesion segmentation models (academic prototype).", "projectIds": ["ai-stroke"], "experienceRef": null },
+    { "id": "gemini-api", "aliases": ["Gemini", "Gemini Vision"], "sym": "Ge", "name": "Gemini API", "cat": "AI_ML", "evidenceType": "Project-Proven", "role": "Multimodal food image analysis and structured AI workflows.", "projectIds": ["onemeal"], "experienceRef": null },
+    { "id": "image-analysis", "aliases": ["Computer Vision", "CV", "Segmentation"], "sym": "Cv", "name": "Image Analysis", "cat": "AI_ML", "evidenceType": "Project-Proven", "role": "CT scan preprocessing, lesion mask rendering, and vision pipelines.", "projectIds": ["ai-stroke", "onemeal"], "experienceRef": null },
+
+    { "id": "postgresql", "aliases": ["Postgres", "PostgreSQL"], "sym": "Pg", "name": "PostgreSQL", "cat": "DATABASES", "evidenceType": "Internship & Projects", "role": "Relational persistence via Supabase and Prisma schemas.", "projectIds": ["onetravel"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "supabase", "aliases": ["Supabase BaaS"], "sym": "Sb", "name": "Supabase", "cat": "DATABASES", "evidenceType": "Internship-Verified", "role": "Production BaaS, database operations, and auth workflows.", "projectIds": [], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "mongodb", "aliases": ["Mongo", "NoSQL"], "sym": "Mg", "name": "MongoDB", "cat": "DATABASES", "evidenceType": "Project-Proven", "role": "NoSQL document persistence for medical scan records.", "projectIds": ["ai-stroke"], "experienceRef": null },
+    { "id": "firebase", "aliases": ["Firestore", "Realtime DB", "Firebase Hosting"], "sym": "Fs", "name": "Firebase", "cat": "DATABASES", "evidenceType": "Project-Proven", "role": "Cloud Firestore, Realtime Database, Firebase Auth, and Hosting.", "projectIds": ["onemeal", "oneflux", "onegaurd"], "experienceRef": null },
+
+    { "id": "aws", "aliases": ["EC2", "S3", "RDS"], "sym": "Aw", "name": "AWS", "cat": "CLOUD_DEVOPS", "evidenceType": "Resume-Documented", "role": "Foundational cloud familiarity with EC2, S3, and RDS.", "projectIds": [], "experienceRef": null },
+    { "id": "docker", "aliases": ["Containers"], "sym": "Dk", "name": "Docker", "cat": "CLOUD_DEVOPS", "evidenceType": "Project-Proven", "role": "Containerized ML and backend service environments.", "projectIds": ["ai-stroke", "oneops"], "experienceRef": null },
+    { "id": "git-github", "aliases": ["Git", "GitHub", "GitHub Actions", "CI/CD"], "sym": "Gt", "name": "Git & GitHub", "cat": "CLOUD_DEVOPS", "evidenceType": "Internship & Projects", "role": "Branching workflows, peer collaboration, and repository management.", "projectIds": ["techorbit", "oneops", "onemeal", "robo-app"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+    { "id": "linux-testing", "aliases": ["Linux", "API Testing", "Integration Testing"], "sym": "Lx", "name": "Linux & Testing", "cat": "CLOUD_DEVOPS", "evidenceType": "Internship & Projects", "role": "Linux CLI, API testing, functional/integration testing, and debugging.", "projectIds": ["oneops"], "experienceRef": "MCMH HealthTech Solutions (MyClinic) — Software Product Engineering Intern" },
+
+    { "id": "robotics-pwm", "aliases": ["6-DOF", "PCA9685", "HC-05", "Servo"], "sym": "Rb", "name": "Robotics & PWM", "cat": "ROBOTICS_CORE", "evidenceType": "Project-Proven", "role": "6-DOF kinematic arm control, PCA9685 12-bit PWM, and HC-05 Bluetooth.", "projectIds": ["robo-app", "portfolio-core"], "experienceRef": null },
+    { "id": "esp32-iot", "aliases": ["ESP32", "PZEM-004T", "IoT"], "sym": "Io", "name": "ESP32 & IoT", "cat": "ROBOTICS_CORE", "evidenceType": "Project-Proven", "role": "ESP32 firmware, PZEM-004T AC sensing, local safety trips, and relay control.", "projectIds": ["oneflux", "onegaurd", "portfolio-core"], "experienceRef": null }
+  ],
   "education": {
-    "institution": "N. B. Navale Sinhgad College Of Engineering, Solapur",
+    "institution": "N. B. Navale Sinhgad College of Engineering, Solapur",
     "degree": "B.E. in Electronics and Telecommunication (ENTC)",
     "period": "2023 – 2027",
-    "grade": "8.43 SGPA (till Sem VI)",
+    "grade": "8.43 SGPA (through Semester VI)",
     "leadership": "Associate General Secretary & Departmental Cultural Secretary, NBNSCOE",
-    "achievements": "Hackathon Success: 1× Winner, 2× Top 4 Finishes",
+    "achievements": "Hackathons: 1× Winner, 2× Top 4 Finishes",
     "hsc": {
       "college": "MGSM's Arts, Science and Commerce College, Chopda",
       "percentage": "77.23%"
