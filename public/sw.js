@@ -1,40 +1,40 @@
-const CACHE_NAME = 'piyush-portfolio-v7';
-const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/favicon.svg',
-  '/manifest.json',
-  '/assets/images/pic2.png',
-  '/assets/images/pixar-avatar-wave.png',
-  '/assets/images/portrait-bw.webp',
-  '/assets/images/portrait-color.webp',
-  '/assets/resume/Piyush_Sonawane_Software_Engineer_Intern.pdf',
-  '/assets/resume/Piyush_Sonawane_Resume.pdf',
-  '/assets/experience/MCMH_Internship_Experience_Letter.pdf'
-];
+const CACHE_PREFIX = 'piyush-portfolio-';
+const CACHE_NAME = '__CACHE_NAME__';
+const PRECACHE_ASSETS = __PRECACHE_ASSETS__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  // Never intercept or cache third-party origins
+  if (url.origin !== self.location.origin) return;
 
-  // Network-First for HTML navigation so updates are INSTANTLY visible
+  // Network-First for HTML navigation with offline fallback
   if (
     event.request.mode === 'navigate' ||
     event.request.destination === 'document' ||
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
@@ -55,20 +55,37 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const clone = networkResponse.clone();
+  // Cache-First for Vite content-hashed JS/CSS bundles
+  if (/^\/assets\/[^/]+\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-          return networkResponse;
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for same-origin images, icons, and documents
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
         })
         .catch(() => cached);
 
-      return cached || fetchPromise;
+      return cached || networkFetch;
     })
   );
 });

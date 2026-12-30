@@ -1,23 +1,36 @@
 {
-  "name": "Piyush Sonawane | Software Engineer",
+  "name": "Piyush Sonawane | Software, AI & Robotics Systems Engineer",
   "short_name": "Piyush S.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#111111",
-  "description": "Editorial engineering portfolio of Piyush Sonawane: full-stack systems, AI-enabled applications, APIs, cloud, DevOps, and developer tooling.",
+  "background_color": "#f5f5f0",
+  "theme_color": "#151719",
+  "description": "Engineering portfolio of Piyush Sonawane: Software Engineering, AI/ML pipelines, Robotics & IoT systems, and Technical Product Engineering.",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/favicon.png",
-      "sizes": "192x192 512x512",
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
